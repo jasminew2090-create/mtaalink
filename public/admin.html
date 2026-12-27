@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MtaaLink Admin | Control Center</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+  <script src="/assets/js/admin.js" defer></script>
+</head>
+<body class="admin-body">
+
+  <main id="login-view" class="login-layout">
+    <section class="login-brand-panel">
+      <a class="brand admin-brand" href="/">
+        <span class="brand-mark">m</span>
+        <span>Mtaa<span class="brand-accent">Link</span></span>
+      </a>
+
+      <div class="login-brand-content">
+        <span class="admin-eyebrow"><span class="live-dot"></span> PRIVATE ADMINISTRATION</span>
+        <h1>Better connections begin with <span>trust.</span></h1>
+        <p>Manage provider applications, review submissions and help build a more reliable local marketplace.</p>
+      </div>
+
+      <div class="login-brand-footer">
+        <span>YOUR WORLD. CONNECTED.</span>
+        <span>MTAALINK CONTROL CENTER</span>
+      </div>
+    </section>
+
+    <section class="login-form-panel">
+      <div class="login-form-wrap">
+        <span class="form-kicker">ADMINISTRATOR ACCESS</span>
+        <h2>Welcome back.</h2>
+        <p class="login-description">Sign in with your administrator credentials to continue.</p>
+
+        <form id="login-form">
+          <label for="admin-email">Administrator email</label>
+          <input
+            id="admin-email"
+            name="email"
+            type="email"
+            autocomplete="username"
+            maxlength="254"
+            placeholder="you@company.com"
+            required
+          >
+
+          <label for="admin-password">Password</label>
+          <input
+            id="admin-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            maxlength="128"
+            placeholder="Enter your password"
+            required
+          >
+
+          <button id="login-button" class="button button-dark login-submit" type="submit">
+            <span>Sign in securely</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <p id="login-message" class="form-message" role="alert" aria-live="polite"></p>
+        </form>
+
+        <a class="back-home" href="/">← Return to MtaaLink</a>
+        <p class="security-note"><span>●</span> Protected administrator access</p>
+      </div>
+    </section>
+  </main>
+
+  <main id="dashboard-view" class="dashboard-layout" hidden>
+    <aside class="admin-sidebar">
+      <a class="brand admin-sidebar-brand" href="/">
+        <span class="brand-mark">m</span>
+        <span>Mtaa<span class="brand-accent">Link</span></span>
+      </a>
+
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <nav class="admin-navigation" aria-label="Admin navigation">
+        <a class="admin-nav-link active" href="#applications">
+          <span class="nav-icon">▤</span>
+          <span>Applications</span>
+          <span id="sidebar-pending" class="nav-count">—</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="user-avatar">A</div>
+          <div class="sidebar-user-info">
+            <strong id="sidebar-admin-email">Administrator</strong>
+            <span>Authorized access</span>
+          </div>
+        </div>
+        <button id="logout-button" class="logout-button" type="button">
+          <span aria-hidden="true">↗</span> Sign out
+        </button>
+      </div>
+    </aside>
+
+    <section class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <span class="topbar-label">MTAALINK / ADMINISTRATION</span>
+          <div class="topbar-title">Control center</div>
+        </div>
+        <a class="view-site-link" href="/" target="_blank" rel="noopener noreferrer">
+          View public site ↗
+        </a>
+      </header>
+
+      <div class="admin-content" id="applications">
+        <div class="workspace-heading">
+          <div>
+            <span class="admin-eyebrow"><span class="live-dot"></span> PROVIDER MANAGEMENT</span>
+            <h1>Applications</h1>
+            <p>Review provider applications and manage their approval status.</p>
+          </div>
+          <button id="refresh-button" class="button refresh-button" type="button">
+            <span aria-hidden="true">↻</span> Refresh
+          </button>
+        </div>
+
+        <section class="summary-grid" aria-label="Application overview">
+          <article class="summary-card">
+            <span class="summary-label">Pending review</span>
+            <strong id="count-pending">—</strong>
+            <span class="summary-caption">Awaiting a decision</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Approved</span>
+            <strong id="count-approved">—</strong>
+            <span class="summary-caption">Accepted applications</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Rejected</span>
+            <strong id="count-rejected">—</strong>
+            <span class="summary-caption">Unsuccessful applications</span>
+          </article>
+        </section>
+
+        <section class="applications-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Provider submissions</h2>
+              <p>Review business details before making a decision.</p>
+            </div>
+            <span id="results-count" class="results-count">Loading…</span>
+          </div>
+
+          <div class="application-toolbar">
+            <div class="status-filters" role="group" aria-label="Filter applications">
+              <button class="filter-button active" type="button" data-status="pending">Pending</button>
+              <button class="filter-button" type="button" data-status="approved">Approved</button>
+              <button class="filter-button" type="button" data-status="rejected">Rejected</button>
+              <button class="filter-button" type="button" data-status="all">All</button>
+            </div>
+            <input id="application-search" class="application-search" type="search" placeholder="Search businesses…" aria-label="Search applications">
+          </div>
+
+          <div id="dashboard-message" class="dashboard-message" role="status" aria-live="polite"></div>
+
+          <div id="applications-list" class="applications-list" aria-live="polite">
+            <div class="loading-state">Loading applications…</div>
+          </div>
+
+          <div class="pagination-bar">
+            <span id="pagination-info">Showing applications</span>
+            <div>
+              <button id="previous-page" class="page-button" type="button" disabled>← Previous</button>
+              <button id="next-page" class="page-button" type="button" disabled>Next →</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="admin-footer">
+          <span>MtaaLink Administration</span>
+          <span>Approval and business verification are separate processes.</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <section id="review-dialog" class="review-dialog-backdrop" hidden>
+    <div class="review-dialog" role="dialog" aria-modal="true" aria-labelledby="review-dialog-title">
+      <button id="close-dialog" class="dialog-close" type="button" aria-label="Close dialog">×</button>
+      <span class="form-kicker">APPLICATION REVIEW</span>
+      <h2 id="review-dialog-title">Review application</h2>
+      <p id="dialog-business-name" class="dialog-business-name"></p>
+      <p id="dialog-description" class="dialog-description"></p>
+
+      <div class="dialog-actions">
+        <button id="reject-application" class="button reject-button" type="button">Reject application</button>
+        <button id="approve-application" class="button approve-button" type="button">Approve application</button>
+      </div>
+
+      <div id="rejection-reason-wrap" hidden>
+        <label for="rejection-reason">Reason for rejection</label>
+        <textarea id="rejection-reason" maxlength="1000" rows="4" placeholder="Explain why this application cannot be approved. At least 10 characters."></textarea>
+        <button id="confirm-rejection" class="button reject-button" type="button">Confirm rejection</button>
+      </div>
+
+      <p id="dialog-message" class="form-message" role="alert" aria-live="polite"></p>
+    </div>
+  </section>
+
+</body>
+</html>

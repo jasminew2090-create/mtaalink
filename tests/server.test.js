@@ -73,3 +73,33 @@ test('provider registration page is served', async () => {
   assert.equal(response.status, 200);
   assert.match(html, /join-form/);
 });
+
+
+test('admin dashboard is served at /admin', async () => {
+  const response = await fetch(`${base}/admin`);
+  const html = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(html, /MtaaLink Admin/);
+  assert.match(html, /login-form/);
+  assert.match(html, /dashboard-view/);
+  assert.match(html, /noindex, nofollow/);
+});
+
+test('admin stylesheet is served', async () => {
+  const response = await fetch(`${base}/assets/css/admin.css`);
+  const css = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(css, /\.dashboard-layout/);
+  assert.match(css, /@media/);
+});
+
+test('admin JavaScript is served', async () => {
+  const response = await fetch(`${base}/assets/js/admin.js`);
+  const javascript = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(javascript, /restoreSession/);
+  assert.match(javascript, /submitDecision/);
+});
