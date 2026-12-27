@@ -88,6 +88,10 @@
           <span>Applications</span>
           <span id="sidebar-pending" class="nav-count">—</span>
         </a>
+        <a class="admin-nav-link" href="#verification" id="verification-nav-link">
+          <span class="nav-icon">✓</span>
+          <span>Business verification</span>
+        </a>
       </nav>
 
       <div class="sidebar-bottom">
@@ -184,6 +188,86 @@
           <span>Approval and business verification are separate processes.</span>
         </footer>
       </div>
+
+      <div class="admin-content verification-content" id="verification" hidden>
+        <div class="workspace-heading">
+          <div>
+            <span class="admin-eyebrow"><span class="live-dot"></span> TRUST & QUALITY</span>
+            <h1>Business verification</h1>
+            <p>Review evidence and make independent verification decisions for approved businesses.</p>
+          </div>
+          <button id="verification-refresh" class="button refresh-button" type="button">
+            <span aria-hidden="true">↻</span> Refresh
+          </button>
+        </div>
+
+        <div class="verification-notice">
+          <strong>Approval and verification are separate.</strong>
+          A business must have an approved application and reviewed evidence before it can receive verified status.
+        </div>
+
+        <section class="summary-grid verification-summary" aria-label="Verification overview">
+          <article class="summary-card">
+            <span class="summary-label">Unverified</span>
+            <strong id="verification-count-unverified">—</strong>
+            <span class="summary-caption">Awaiting verification</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">In review</span>
+            <strong id="verification-count-in-review">—</strong>
+            <span class="summary-caption">Evidence being checked</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Verified</span>
+            <strong id="verification-count-verified">—</strong>
+            <span class="summary-caption">Verification completed</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Rejected</span>
+            <strong id="verification-count-rejected">—</strong>
+            <span class="summary-caption">Verification declined</span>
+          </article>
+        </section>
+
+        <section class="applications-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Approved businesses</h2>
+              <p>Only approved provider applications appear in this workspace.</p>
+            </div>
+            <span id="verification-results-count" class="results-count">Loading…</span>
+          </div>
+
+          <div class="application-toolbar">
+            <div class="status-filters" role="group" aria-label="Filter verification status">
+              <button class="filter-button active" type="button" data-verification-status="unverified">Unverified</button>
+              <button class="filter-button" type="button" data-verification-status="in_review">In review</button>
+              <button class="filter-button" type="button" data-verification-status="verified">Verified</button>
+              <button class="filter-button" type="button" data-verification-status="rejected">Rejected</button>
+              <button class="filter-button" type="button" data-verification-status="all">All</button>
+            </div>
+            <input id="verification-search" class="application-search" type="search" placeholder="Search businesses…" aria-label="Search approved businesses">
+          </div>
+
+          <div id="verification-message" class="dashboard-message" role="status" aria-live="polite"></div>
+          <div id="verification-list" class="applications-list" aria-live="polite">
+            <div class="loading-state">Loading approved businesses…</div>
+          </div>
+
+          <div class="pagination-bar">
+            <span id="verification-pagination-info">Showing businesses</span>
+            <div>
+              <button id="verification-previous-page" class="page-button" type="button" disabled>← Previous</button>
+              <button id="verification-next-page" class="page-button" type="button" disabled>Next →</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="admin-footer">
+          <span>MtaaLink Business Verification</span>
+          <span>Verification decisions are recorded separately from application approval.</span>
+        </footer>
+      </div>
     </section>
   </main>
 
@@ -207,6 +291,84 @@
       </div>
 
       <p id="dialog-message" class="form-message" role="alert" aria-live="polite"></p>
+    </div>
+  </section>
+
+
+  <section id="verification-dialog" class="review-dialog-backdrop" hidden>
+    <div class="review-dialog verification-dialog" role="dialog" aria-modal="true" aria-labelledby="verification-dialog-title">
+      <button id="close-verification-dialog" class="dialog-close" type="button" aria-label="Close verification dialog">×</button>
+
+      <span class="form-kicker">BUSINESS VERIFICATION</span>
+      <h2 id="verification-dialog-title">Review business</h2>
+      <p id="verification-business-name" class="dialog-business-name"></p>
+      <div id="verification-business-details" class="dialog-description"></div>
+
+      <div id="verification-start-wrap" hidden>
+        <p class="verification-guidance">This approved business has not entered verification review.</p>
+        <button id="start-verification" class="button approve-button" type="button">Start verification review</button>
+      </div>
+
+      <div id="verification-review-content" hidden>
+        <div class="evidence-section-heading">
+          <h3>Evidence register</h3>
+          <span class="evidence-disclaimer">Evidence descriptions only. No documents are uploaded here.</span>
+        </div>
+
+        <div id="verification-evidence-list" class="verification-evidence-list">
+          <div class="empty-state">No evidence recorded yet.</div>
+        </div>
+
+        <form id="verification-evidence-form" class="evidence-form">
+          <h3>Record evidence</h3>
+
+          <label for="evidence-type">Evidence type</label>
+          <select id="evidence-type" name="evidenceType" required>
+            <option value="business_registration">Business registration</option>
+            <option value="operating_address">Operating address</option>
+            <option value="contact_ownership">Contact or ownership</option>
+            <option value="professional_license">Professional licence</option>
+            <option value="insurance">Insurance</option>
+            <option value="website_presence">Website presence</option>
+            <option value="other">Other</option>
+          </select>
+
+          <label for="evidence-title">Evidence title</label>
+          <input id="evidence-title" name="title" maxlength="160" minlength="3" required placeholder="For example: Business registration record">
+
+          <label for="evidence-description">Evidence description</label>
+          <textarea id="evidence-description" name="description" minlength="10" maxlength="1000" rows="3" required placeholder="Describe what was supplied or checked. Do not enter sensitive identity numbers."></textarea>
+
+          <label for="evidence-source">Evidence source</label>
+          <select id="evidence-source" name="source" required>
+            <option value="provider_submitted">Submitted by provider</option>
+            <option value="admin_checked">Checked by administrator</option>
+            <option value="third_party_reference">Third-party reference (recorded by admin; not independently verified)</option>
+          </select>
+
+          <button id="add-evidence-button" class="button approve-button" type="submit">Add evidence record</button>
+        </form>
+
+        <div class="verification-final-section">
+          <h3>Final verification decision</h3>
+          <p>Verification requires at least one accepted evidence record and no outstanding evidence reviews.</p>
+          <label for="verification-final-note">Reviewer decision note</label>
+          <textarea id="verification-final-note" rows="3" maxlength="1000" minlength="10" placeholder="Explain the checks performed and why this decision is appropriate."></textarea>
+          <div class="dialog-actions">
+            <button id="reject-verification" class="button reject-button" type="button">Reject verification</button>
+            <button id="confirm-verification" class="button approve-button" type="button">Mark as verified</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="verification-history-section">
+        <h3>Verification history</h3>
+        <div id="verification-history-list" class="verification-history-list">
+          <div class="empty-state">No review history recorded.</div>
+        </div>
+      </div>
+
+      <p id="verification-dialog-message" class="form-message" role="alert" aria-live="polite"></p>
     </div>
   </section>
 

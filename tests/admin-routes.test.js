@@ -67,6 +67,91 @@ test('application statistics reject unauthenticated requests', async () => {
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
 
+
+const testApplicationId = '00000000-0000-4000-8000-000000000000';
+const testEvidenceId = '00000000-0000-4000-8000-000000000001';
+
+test('verification statistics reject unauthenticated requests', async () => {
+  const response = await fetch(`${baseUrl}/api/admin/verification/stats`);
+
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+});
+
+test('verification queue rejects unauthenticated requests', async () => {
+  const response = await fetch(`${baseUrl}/api/admin/verification`);
+
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+});
+
+test('verification evidence and history reject unauthenticated requests', async () => {
+  const response = await fetch(
+    `${baseUrl}/api/admin/applications/${testApplicationId}/verification`
+  );
+
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+});
+
+test('starting verification rejects unauthenticated requests', async () => {
+  const response = await fetch(
+    `${baseUrl}/api/admin/applications/${testApplicationId}/verification/start`,
+    { method: 'POST' }
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('recording verification evidence rejects unauthenticated requests', async () => {
+  const response = await fetch(
+    `${baseUrl}/api/admin/applications/${testApplicationId}/verification/evidence`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        evidenceType: 'business_registration',
+        title: 'Business registration certificate',
+        description: 'Registration details supplied for review.',
+        source: 'provider_submitted'
+      })
+    }
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('evidence decisions reject unauthenticated requests', async () => {
+  const response = await fetch(
+    `${baseUrl}/api/admin/applications/${testApplicationId}/verification/evidence/${testEvidenceId}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: 'accepted'
+      })
+    }
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('final business verification decisions reject unauthenticated requests', async () => {
+  const response = await fetch(
+    `${baseUrl}/api/admin/applications/${testApplicationId}/verification/status`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: 'verified',
+        note: 'Business evidence was reviewed successfully.'
+      })
+    }
+  );
+
+  assert.equal(response.status, 401);
+});
+
 test('login rejects an untrusted request origin', async () => {
   const response = await fetch(`${baseUrl}/api/admin/login`, {
     method: 'POST',
