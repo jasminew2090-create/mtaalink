@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="description" content="Discover services and businesses with MtaaLink.">
+  <title>Discover services — MtaaLink</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">M</span>
+      <span>Mtaa<span class="brand-accent">Link</span></span>
+    </a>
+    <a class="button button-dark" href="/">Back to home</a>
+  </header>
+
+  <main class="results-page">
+    <span class="eyebrow">MTAALINK DISCOVERY</span>
+    <h1>Let's find your connection.</h1>
+    <p class="results-intro">Your search is ready. The next step is connecting it to real, participating providers.</p>
+
+    <form id="results-search" class="search-panel">
+      <label class="search-field">
+        <span class="field-icon">⌕</span>
+        <span class="field-content">
+          <span class="field-label">Service or business</span>
+          <input id="result-query" type="search" placeholder="What do you need?" required>
+        </span>
+      </label>
+      <span class="search-divider"></span>
+      <label class="search-field">
+        <span class="field-icon">⌖</span>
+        <span class="field-content">
+          <span class="field-label">Location</span>
+          <input id="result-location" type="text" placeholder="City or neighbourhood">
+        </span>
+      </label>
+      <button class="button search-button" type="submit">Search <span>→</span></button>
+    </form>
+
+    <section class="empty-results" aria-live="polite">
+      <div class="empty-icon">⌕</div>
+      <h2>We're preparing your marketplace.</h2>
+      <p id="empty-message">MtaaLink is building its verified provider directory. No provider results are being displayed yet.</p>
+      <a class="button button-dark" href="/">Explore MtaaLink</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/"><span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span></a>
+    <p>Your world. Connected.</p>
+    <span>© <span id="year"></span> MtaaLink.</span>
+  </footer>
+
+  <script src="/assets/js/search.js" defer></script>
+</body>
+</html>

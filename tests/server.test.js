@@ -1,0 +1,75 @@
+'use strict';
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const port = 43127;
+const base = `http://127.0.0.1:${port}`;
+let server;
+
+before(async () => {
+  server = spawn(process.execPath, ['server.js'], {
+    cwd: root,
+    env: { ...process.env, PORT: String(port) },
+    stdio: 'ignore'
+  });
+
+  for (let i = 0; i < 50; i++) {
+    if (server.exitCode !== null) throw new Error('Test server exited unexpectedly.');
+    try {
+      const response = await fetch(`${base}/api/health`);
+      if (response.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  throw new Error('Test server did not start within 10 seconds.');
+});
+
+after(() => {
+  if (server && server.exitCode === null) server.kill();
+});
+
+test('health endpoint returns application status', async () => {
+  const response = await fetch(`${base}/api/health`);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.status, 'ok');
+  assert.equal(body.application, 'MtaaLink');
+});
+
+test('provider categories return six valid categories', async () => {
+  const response = await fetch(`${base}/api/providers/categories`);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.categories.length, 6);
+  assert.ok(body.categories.includes('home-services'));
+});
+
+test('invalid provider application is rejected', async () => {
+  const response = await fetch(`${base}/api/provider-applications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({})
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.ok(Array.isArray(body.fields));
+  assert.ok(body.fields.some(field => field.field === 'email'));
+});
+
+test('unknown API route returns JSON 404', async () => {
+  const response = await fetch(`${base}/api/not-a-real-route`);
+  const body = await response.json();
+  assert.equal(response.status, 404);
+  assert.equal(body.error, 'Route not found.');
+});
+
+test('provider registration page is served', async () => {
+  const response = await fetch(`${base}/join`);
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(html, /join-form/);
+});

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Apply to join MtaaLink as a local service provider.">
+  <title>Join MtaaLink | Your world. Connected.</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/js/join.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container">
+      <a class="logo" href="/">MtaaLink</a>
+      <a href="/">Back to home</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <p class="eyebrow">GROW WITH MTAALINK</p>
+      <h1>Bring your business closer to customers.</h1>
+      <p>Tell us about your business. Submit an application for review and join a growing network of local service providers.</p>
+
+      <form id="join-form">
+        <label for="businessName">Business name</label>
+        <input id="businessName" name="businessName" required minlength="2" maxlength="120">
+
+        <label for="contactName">Your full name</label>
+        <input id="contactName" name="contactName" required minlength="2" maxlength="100">
+
+        <label for="email">Business email</label>
+        <input id="email" name="email" type="email" required maxlength="254">
+
+        <label for="phone">Phone number (include country code)</label>
+        <input id="phone" name="phone" type="tel" required placeholder="+254 7XX XXX XXX">
+
+        <label for="country">Country</label>
+        <input id="country" name="country" required maxlength="80" value="Kenya">
+
+        <label for="city">City or town</label>
+        <input id="city" name="city" required maxlength="100">
+
+        <label for="category">Business category</label>
+        <select id="category" name="category" required>
+          <option value="">Choose a category</option>
+          <option value="home-services">Home services and repairs</option>
+          <option value="cleaning">Cleaning</option>
+          <option value="professional">Professional services</option>
+          <option value="beauty-wellness">Beauty and wellness</option>
+          <option value="transport">Transport</option>
+          <option value="local-business">Local business</option>
+        </select>
+
+        <label for="description">Describe your services</label>
+        <textarea id="description" name="description" required minlength="20" maxlength="1500" rows="5" placeholder="Tell customers what you do and the areas you serve."></textarea>
+
+        <label for="website">Website (optional)</label>
+        <input id="website" name="website" type="url" maxlength="300" placeholder="https://example.com">
+
+        <p>Your information will be used to review your application. It will not automatically make your business public or verified.</p>
+        <button type="submit" id="join-submit">Submit application</button>
+        <p id="join-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
