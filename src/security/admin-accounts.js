@@ -7,7 +7,7 @@ function createAdminAccountService({
 } = {}) {
   async function bootstrapAdmin() {
     const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const passwordHash = process.env.ADMIN_PASSWORD_HASH;
+    const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
 
     if (!email || !passwordHash) {
       throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD_HASH are required.');

@@ -23,7 +23,7 @@ app.get('/search',(req,res)=>res.sendFile(path.join(__dirname,'public','search.h
 app.get('/admin',(req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
 function validateProductionConfig() {
   const email = process.env.ADMIN_EMAIL?.trim();
-  const passwordHash = process.env.ADMIN_PASSWORD_HASH;
+  const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
   const appOrigin = process.env.APP_ORIGIN;
 
   if (!email || !passwordHash || !appOrigin) {
