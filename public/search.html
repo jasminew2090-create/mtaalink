@@ -4,57 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101c2c">
-  <meta name="description" content="Discover services and businesses with MtaaLink.">
+  <meta name="description" content="Discover approved local services and businesses with MtaaLink.">
   <title>Discover services — MtaaLink</title>
   <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/search.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="brand-mark">M</span>
-      <span>Mtaa<span class="brand-accent">Link</span></span>
-    </a>
-    <a class="button button-dark" href="/">Back to home</a>
+    <a class="brand" href="/"><span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span></a>
+    <nav class="directory-nav" aria-label="Main navigation">
+      <a href="/account">My account</a>
+      <a class="button button-dark" href="/join">List your business</a>
+    </nav>
   </header>
-
-  <main class="results-page">
-    <span class="eyebrow">MTAALINK DISCOVERY</span>
-    <h1>Let's find your connection.</h1>
-    <p class="results-intro">Your search is ready. The next step is connecting it to real, participating providers.</p>
-
-    <form id="results-search" class="search-panel">
-      <label class="search-field">
-        <span class="field-icon">⌕</span>
-        <span class="field-content">
-          <span class="field-label">Service or business</span>
-          <input id="result-query" type="search" placeholder="What do you need?" required>
-        </span>
-      </label>
-      <span class="search-divider"></span>
-      <label class="search-field">
-        <span class="field-icon">⌖</span>
-        <span class="field-content">
-          <span class="field-label">Location</span>
-          <input id="result-location" type="text" placeholder="City or neighbourhood">
-        </span>
-      </label>
-      <button class="button search-button" type="submit">Search <span>→</span></button>
-    </form>
-
-    <section class="empty-results" aria-live="polite">
-      <div class="empty-icon">⌕</div>
-      <h2>We're preparing your marketplace.</h2>
-      <p id="empty-message">MtaaLink is building its verified provider directory. No provider results are being displayed yet.</p>
-      <a class="button button-dark" href="/">Explore MtaaLink</a>
+  <main class="directory-page">
+    <section class="directory-hero">
+      <span class="eyebrow">MTAALINK DISCOVERY</span>
+      <h1>Find trusted local services.</h1>
+      <p>Explore businesses approved to appear on MtaaLink. Verification is shown separately and only where completed.</p>
+      <form id="results-search" class="directory-search" role="search">
+        <label><span>Service or business</span><input id="result-query" name="q" type="search" maxlength="100" placeholder="e.g. plumber, cleaning, salon"></label>
+        <label><span>Category</span><select id="result-category" name="category">
+          <option value="">All categories</option><option value="home-services">Home services</option>
+          <option value="cleaning">Cleaning</option><option value="professional">Professional services</option>
+          <option value="beauty-wellness">Beauty &amp; wellness</option><option value="transport">Transport</option>
+          <option value="local-business">Local businesses</option>
+        </select></label>
+        <label><span>Location</span><input id="result-location" name="location" type="search" maxlength="100" placeholder="City or neighbourhood"></label>
+        <button class="button search-button" type="submit">Search <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+    <section class="directory-results" aria-live="polite" aria-busy="false">
+      <div class="directory-heading"><div><span class="eyebrow">THE LOCAL DIRECTORY</span><h2>Available businesses</h2></div><p id="results-count"></p></div>
+      <p id="results-message" class="results-message">Loading approved businesses…</p>
+      <div id="provider-results" class="provider-grid"></div>
+      <nav id="pagination" class="directory-pagination" aria-label="Search result pages" hidden>
+        <button id="previous-page" class="button button-dark" type="button">Previous</button>
+        <span id="page-indicator"></span>
+        <button id="next-page" class="button button-dark" type="button">Next</button>
+      </nav>
     </section>
   </main>
-
   <footer class="site-footer">
     <a class="brand footer-brand" href="/"><span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span></a>
-    <p>Your world. Connected.</p>
-    <span>© <span id="year"></span> MtaaLink.</span>
+    <p>Your world. Connected.</p><span>© <span id="year"></span> MtaaLink.</span>
   </footer>
-
   <script src="/assets/js/search.js" defer></script>
 </body>
 </html>
