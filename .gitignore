@@ -12,3 +12,7 @@ Thumbs.db
 npm-debug.log*
 *.damaged-backup
 .admin-password-hash
+
+# Local database backups and recovery snapshots
+.mtaalink-backups/
+mtaalink_*_patch.py

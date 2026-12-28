@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="View service requests matched to your approved MtaaLink business.">
+  <title>Matching leads | MtaaLink</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <link rel="stylesheet" href="/assets/css/provider-leads.css">
+  <script src="/assets/js/provider-leads.js" defer></script>
+</head>
+<body data-provider-leads-page>
+  <header class="auth-header">
+    <a class="brand" href="/" aria-label="MtaaLink home">
+      <span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span>
+    </a>
+    <nav class="provider-leads-nav" aria-label="Account navigation">
+      <a class="auth-back-link" href="/account">Your account</a>
+      <a class="auth-back-link" href="/search">Public directory</a>
+    </nav>
+  </header>
+  <main class="provider-leads-main">
+    <section class="provider-leads-intro" aria-labelledby="provider-leads-title">
+      <span class="eyebrow">YOUR PROVIDER WORKSPACE</span>
+      <h1 id="provider-leads-title">Matching service requests</h1>
+      <p id="provider-leads-business" class="provider-leads-subtitle">Checking your approved business…</p>
+      <p class="provider-leads-privacy">Customer names, phone numbers and email addresses are not included in these previews.</p>
+    </section>
+    <section class="provider-leads-content" aria-live="polite" aria-busy="true">
+      <div class="provider-leads-heading">
+        <div>
+          <span class="eyebrow">MATCHED TO YOUR BUSINESS</span>
+          <h2>Available opportunities</h2>
+        </div>
+        <span id="provider-leads-count" class="provider-leads-count"></span>
+      </div>
+      <p id="provider-leads-message" class="provider-leads-message">Loading matching requests…</p>
+      <div id="provider-leads-list" class="provider-leads-grid"></div>
+      <section class="provider-wallet" aria-labelledby="provider-wallet-title">
+      <div class="provider-wallet-heading">
+        <div><span class="eyebrow">YOUR LEAD CREDITS</span><h2 id="provider-wallet-title">Provider wallet</h2></div>
+        <div class="provider-wallet-balance"><span>Available credits</span><strong id="provider-wallet-balance">—</strong></div>
+      </div>
+      <div class="provider-wallet-actions">
+        <p id="provider-wallet-message" role="status" aria-live="polite">Loading your wallet…</p>
+        <button id="provider-buy-credit" class="button button-dark" type="button" disabled>Buy 1 lead credit · KES 100</button>
+      </div>
+      <p class="provider-wallet-note">One credit unlocks the contact details for one matching approved request. Payments are verified by MtaaLink before credits are added.</p>
+      <div id="provider-payment-history" class="provider-payment-history" aria-live="polite"></div>
+      <div id="provider-wallet-activity" class="provider-payment-history" aria-live="polite"></div>
+    </section>
+    <p class="provider-leads-footnote">Only administrator-approved, unexpired requests matching your business category and location are shown. Contact details remain private in this preview.</p>
+    </section>
+  </main>
+  <footer class="auth-footer"><a href="/">MtaaLink</a> · Your world. Connected.</footer>
+</body>
+</html>

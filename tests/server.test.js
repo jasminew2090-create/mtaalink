@@ -38,6 +38,11 @@ test('health endpoint returns application status', async () => {
   assert.equal(response.status, 200);
   assert.equal(body.status, 'ok');
   assert.equal(body.application, 'MtaaLink');
+  assert.ok(['json', 'postgresql'].includes(body.storage));
+  assert.equal(
+    body.database,
+    body.storage === 'postgresql' ? 'connected' : 'not_used'
+  );
 });
 
 test('provider categories return six valid categories', async () => {
