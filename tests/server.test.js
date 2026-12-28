@@ -134,3 +134,29 @@ test('public account API rejects requests without a session', async () => {
   assert.equal(response.status, 401);
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
+
+test('public provider directory endpoint returns a paginated approved listing', async () => {
+  const response = await fetch(`${base}/api/providers?page=1`);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.ok(Array.isArray(body.providers));
+  assert.ok(body.pagination);
+  assert.equal(body.pagination.page, 1);
+  assert.equal(body.pagination.limit, 12);
+  assert.equal(typeof body.pagination.total, 'number');
+});
+
+test('public provider directory rejects invalid category filters', async () => {
+  const response = await fetch(`${base}/api/providers?category=not-a-category`);
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.error, 'Invalid provider search filters.');
+});
+
+test('public search page serves the interactive directory', async () => {
+  const response = await fetch(`${base}/search`);
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(html, /id="provider-results"/);
+  assert.ok(html.includes('/assets/js/search.js'));
+});

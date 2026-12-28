@@ -47,4 +47,27 @@ async function submitApplication(application) {
   }
 }
 
-module.exports = { submitApplication };
+
+async function listApprovedProviders({ query = '', category = '', location = '', limit = 12, offset = 0 }) {
+  const values = [`%${query}%`, category, `%${location}%`];
+  const where = `status = 'approved'
+    AND ($2 = '' OR category = $2)
+    AND ($1 = '%%' OR business_name ILIKE $1 OR description ILIKE $1 OR category ILIKE $1 OR city ILIKE $1 OR country ILIKE $1)
+    AND ($3 = '%%' OR city ILIKE $3 OR country ILIKE $3)`;
+  const count = await pool.query(
+    `SELECT COUNT(*)::int AS total FROM provider_applications WHERE ${where}`, values
+  );
+  const result = await pool.query(
+    `SELECT id, business_name AS "businessName", city, country, category,
+            description, website,
+            COALESCE(verification_status, 'unverified') AS "verificationStatus"
+     FROM provider_applications WHERE ${where}
+     ORDER BY CASE WHEN verification_status = 'verified' THEN 0 ELSE 1 END,
+              business_name ASC, id ASC
+     LIMIT $4 OFFSET $5`,
+    [...values, limit, offset]
+  );
+  return { providers: result.rows, total: count.rows[0].total };
+}
+
+module.exports = { submitApplication, listApprovedProviders };

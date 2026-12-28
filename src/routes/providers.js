@@ -3,7 +3,7 @@
 const express = require('express');
 const { z } = require('zod');
 const { rateLimit } = require('express-rate-limit');
-const { submitApplication } = require('../db/store');
+const { submitApplication, listApprovedProviders } = require('../db/store');
 
 const router = express.Router();
 
@@ -38,6 +38,50 @@ const applicationLimiter = rateLimit({
 
 router.get('/providers/categories', (req, res) => {
   res.json({ categories });
+});
+
+router.get('/providers', async (req, res, next) => {
+  const schema = z.object({
+    q: z.string().trim().max(100).optional().default(''),
+    category: z.enum(categories).optional(),
+    location: z.string().trim().max(100).optional().default(''),
+    page: z.coerce.number().int().min(1).max(1000).optional().default(1)
+  }).strict();
+
+  const parsed = schema.safeParse(req.query);
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Invalid provider search filters.'
+    });
+  }
+
+  try {
+    const { q, category = '', location, page } = parsed.data;
+    const limit = 12;
+
+    const result = await listApprovedProviders({
+      query: q,
+      category,
+      location,
+      limit,
+      offset: (page - 1) * limit
+    });
+
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+
+    return res.json({
+      providers: result.providers,
+      pagination: {
+        page,
+        limit,
+        total: result.total,
+        pages: Math.ceil(result.total / limit)
+      }
+    });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 router.post('/provider-applications', applicationLimiter, async (req, res, next) => {

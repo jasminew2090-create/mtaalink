@@ -60,4 +60,35 @@ async function submitApplication(application) {
   return { id: record.id, status: record.status, createdAt: record.createdAt };
 }
 
-module.exports = { submitApplication };
+
+async function listApprovedProviders({ query = '', category = '', location = '', limit = 12, offset = 0 }) {
+  const records = await readApplications();
+  const term = query.toLocaleLowerCase();
+  const place = location.toLocaleLowerCase();
+  const matches = records
+    .filter(record => record.status === 'approved')
+    .filter(record => !category || record.category === category)
+    .filter(record => !term || [
+      record.businessName, record.description, record.category,
+      record.city, record.country
+    ].some(value => String(value || '').toLocaleLowerCase().includes(term)))
+    .filter(record => !place || [record.city, record.country]
+      .some(value => String(value || '').toLocaleLowerCase().includes(place)))
+    .map(record => ({
+      id: record.id,
+      businessName: record.businessName,
+      city: record.city,
+      country: record.country,
+      category: record.category,
+      description: record.description,
+      website: record.website || '',
+      verificationStatus: record.verificationStatus || record.verification_status || 'unverified'
+    }))
+    .sort((a, b) =>
+      (Number(b.verificationStatus === 'verified') - Number(a.verificationStatus === 'verified')) ||
+      String(a.businessName || '').localeCompare(String(b.businessName || ''))
+    );
+  return { providers: matches.slice(offset, offset + limit), total: matches.length };
+}
+
+module.exports = { submitApplication, listApprovedProviders };
