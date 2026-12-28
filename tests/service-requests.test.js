@@ -85,7 +85,8 @@ const validRequest = {
   description: 'I need a full deep clean of a two-bedroom apartment, including the kitchen and bathrooms.',
   city: 'Nairobi',
   country: 'Kenya',
-  phone: '+254700000000'
+  phone: '+254700000000',
+  contactSharingConsent: true
 };
 
 test('service request submission requires a signed-in customer', async t => {
@@ -114,6 +115,25 @@ test('customer request is created in pending review status', async t => {
   assert.equal(body.request.status, 'pending_review');
   assert.equal(body.request.serviceTitle, validRequest.serviceTitle);
   assert.equal(service.calls[0].input.user.accountType, 'customer');
+  assert.equal(service.calls[0].input.contactSharingConsent, true);
+  assert.equal(service.calls[0].input.contactSharingConsentVersion, 'contact-sharing-v2');
+  assert.match(service.calls[0].input.contactSharingConsentText, /my name, phone number and email address may be shared with an approved provider/);
+
+});
+
+test('service request rejects missing or false contact-sharing consent', async t => {
+  for (const consent of [undefined, false]) {
+    const { request, service } = await createHarness(t);
+    const body = { ...validRequest };
+    if (consent === undefined) delete body.contactSharingConsent;
+    else body.contactSharingConsent = consent;
+
+    const response = await request('/service-requests', {
+      method: 'POST', token: CUSTOMER_TOKEN, body
+    });
+    assert.equal(response.status, 400);
+    assert.equal(service.calls.length, 0);
+  }
 });
 
 test('service request rejects invalid category and contact details', async t => {

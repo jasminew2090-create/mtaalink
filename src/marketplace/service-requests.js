@@ -2,16 +2,30 @@
 const crypto = require('crypto');
 
 function createServiceRequestService({ getPool = () => require('../db/pool') } = {}) {
-  async function createRequest({ user, phone, serviceTitle, category, description, city, country }) {
+  async function createRequest({
+    user, phone, serviceTitle, category, description, city, country,
+    contactSharingConsent, contactSharingConsentVersion, contactSharingConsentText
+  }) {
+    if (contactSharingConsent !== true ||
+        !contactSharingConsentVersion ||
+        !contactSharingConsentText) {
+      const error = new Error('Contact-sharing consent is required.');
+      error.statusCode = 400;
+      throw error;
+    }
+
     const result = await getPool().query(
       `INSERT INTO service_requests
          (id, customer_user_id, contact_name, contact_email, contact_phone,
-          service_title, category, description, city, country)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+          service_title, category, description, city, country,
+          contact_sharing_consent, contact_sharing_consent_version,
+          contact_sharing_consent_text, contact_sharing_consented_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,TRUE,$11,$12,NOW())
        RETURNING id, service_title AS "serviceTitle", category, description,
                  city, country, status, created_at AS "createdAt"`,
       [crypto.randomUUID(), user.id, user.displayName, user.email, phone,
-        serviceTitle, category, description, city, country]
+        serviceTitle, category, description, city, country,
+        contactSharingConsentVersion, contactSharingConsentText]
     );
     return result.rows[0];
   }
@@ -133,6 +147,7 @@ function createServiceRequestService({ getPool = () => require('../db/pool') } =
        FROM service_requests sr
        WHERE sr.status = 'approved'
          AND sr.expires_at > NOW()
+         AND sr.contact_sharing_consent = TRUE
          AND sr.category = $2
          AND LOWER(sr.city) = LOWER($3)
          AND LOWER(sr.country) = LOWER($4)
@@ -166,6 +181,7 @@ function createServiceRequestService({ getPool = () => require('../db/pool') } =
       const leadResult = await client.query(
         `SELECT id FROM service_requests
          WHERE id = $1 AND status = 'approved' AND expires_at > NOW()
+           AND contact_sharing_consent = TRUE
            AND category = $2 AND LOWER(city) = LOWER($3) AND LOWER(country) = LOWER($4)
          FOR SHARE`, [requestId, provider.category, provider.city, provider.country]
       );
@@ -230,6 +246,7 @@ function createServiceRequestService({ getPool = () => require('../db/pool') } =
        INNER JOIN service_requests sr ON sr.id = plu.service_request_id
        INNER JOIN provider_applications pa ON pa.account_user_id = plu.provider_user_id AND pa.status = 'approved'
        WHERE plu.provider_user_id = $1 AND plu.service_request_id = $2
+         AND sr.contact_sharing_consent = TRUE
        LIMIT 1`, [providerUserId, requestId]
     );
     if (!result.rowCount) {

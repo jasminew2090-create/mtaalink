@@ -7,13 +7,16 @@ const defaultService = require('../marketplace/service-requests');
 const { hasValidOrigin, preventCaching } = require('../security/http');
 
 const categories = ['home-services','cleaning','professional','beauty-wellness','transport','local-business'];
+const CONTACT_SHARING_CONSENT_VERSION = 'contact-sharing-v2';
+const CONTACT_SHARING_CONSENT_TEXT = 'I agree that, after MtaaLink reviews my request, my name, phone number and email address may be shared with an approved provider who spends a lead credit to unlock my request, so they can contact me about the job.';
 const requestSchema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9\s().-]{7,25}$/),
   serviceTitle: z.string().trim().min(5).max(120),
   category: z.enum(categories),
   description: z.string().trim().min(30).max(1500),
   city: z.string().trim().min(2).max(100),
-  country: z.string().trim().min(2).max(80)
+  country: z.string().trim().min(2).max(80),
+  contactSharingConsent: z.literal(true)
 }).strict();
 
 function readUserToken(req) {
@@ -84,7 +87,12 @@ function createServiceRequestRouter({ findSession = defaultAuth.findSession, ser
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Check the service details, contact number and location.' });
     try {
-      const request = await service.createRequest({ user: req.user, ...parsed.data });
+      const request = await service.createRequest({
+        user: req.user,
+        ...parsed.data,
+        contactSharingConsentVersion: CONTACT_SHARING_CONSENT_VERSION,
+        contactSharingConsentText: CONTACT_SHARING_CONSENT_TEXT
+      });
       return res.status(201).json({ message: 'Your request has been submitted for MtaaLink review.', request });
     } catch (error) { return next(error); }
   });
