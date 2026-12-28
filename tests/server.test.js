@@ -103,3 +103,34 @@ test('admin JavaScript is served', async () => {
   assert.match(javascript, /restoreSession/);
   assert.match(javascript, /submitDecision/);
 });
+
+
+test('public customer login page is served', async () => {
+  const response = await fetch(`${base}/login`);
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(html, /id=\"login-form\"/);
+  assert.match(html, /href=\"\/register\"/);
+});
+
+test('public customer registration page is served', async () => {
+  const response = await fetch(`${base}/register`);
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(html, /id=\"register-form\"/);
+  assert.match(html, /minlength=\"12\"/);
+});
+
+test('public account page is served without embedding account data', async () => {
+  const response = await fetch(`${base}/account`);
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(html, /id=\"account-title\"/);
+  assert.match(html, /noindex, nofollow/);
+});
+
+test('public account API rejects requests without a session', async () => {
+  const response = await fetch(`${base}/api/auth/me`);
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+});

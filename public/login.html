@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="description" content="Sign in to your MtaaLink customer or provider account.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in | MtaaLink</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <script src="/assets/js/auth.js" defer></script>
+</head>
+<body data-auth-page="login">
+  <header class="auth-header">
+    <a class="brand" href="/" aria-label="MtaaLink home">
+      <span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span>
+    </a>
+    <a class="auth-back-link" href="/">Back to home</a>
+  </header>
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <span class="eyebrow">WELCOME BACK</span>
+      <h1 id="auth-title">Sign in to MtaaLink</h1>
+      <p class="auth-intro">Access your customer or business provider account.</p>
+      <form id="login-form" class="auth-form" novalidate>
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" maxlength="254" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+        <button class="button button-dark auth-submit" type="submit" id="login-submit">Sign in</button>
+        <p id="auth-message" class="auth-message" role="alert" aria-live="polite"></p>
+      </form>
+      <p class="auth-switch">New to MtaaLink? <a href="/register">Create a customer account</a>.</p>
+      <p class="auth-switch">Want to list your business? <a href="/join">Apply as a provider</a>.</p>
+      <p class="auth-admin-link"><a href="/admin">Administrator sign in</a></p>
+    </section>
+  </main>
+  <footer class="auth-footer"><a href="/">MtaaLink</a> · Your world. Connected.</footer>
+</body>
+</html>

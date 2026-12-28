@@ -21,6 +21,9 @@ app.get('/api/health',(req,res)=>res.status(200).json({status:'ok',application:'
 app.get('/join',(req,res)=>res.sendFile(path.join(__dirname,'public','join.html')));
 app.get('/search',(req,res)=>res.sendFile(path.join(__dirname,'public','search.html')));
 app.get('/admin',(req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
+app.get('/login',(req,res)=>res.sendFile(path.join(__dirname,'public','login.html')));
+app.get('/register',(req,res)=>res.sendFile(path.join(__dirname,'public','register.html')));
+app.get('/account',(req,res)=>res.sendFile(path.join(__dirname,'public','account.html')));
 function validateProductionConfig() {
   const email = process.env.ADMIN_EMAIL?.trim();
   const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
@@ -75,6 +78,9 @@ async function start() {
 
   const adminRoutes = require('./src/routes/admin');
   app.use('/api/admin', adminRoutes);
+
+  const authRoutes = require('./src/routes/auth');
+  app.use('/api/auth', authRoutes);
 
   const providerRoutes = require('./src/routes/providers');
   app.use('/api', providerRoutes);

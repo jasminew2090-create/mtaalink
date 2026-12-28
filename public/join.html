@@ -6,6 +6,7 @@
   <meta name="description" content="Apply to join MtaaLink as a local service provider.">
   <title>Join MtaaLink | Your world. Connected.</title>
   <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
   <script src="/assets/js/join.js" defer></script>
 </head>
 <body>
@@ -20,7 +21,7 @@
     <section class="section">
       <p class="eyebrow">GROW WITH MTAALINK</p>
       <h1>Bring your business closer to customers.</h1>
-      <p>Tell us about your business. Submit an application for review and join a growing network of local service providers.</p>
+      <p>Create your provider account and submit your business for review. Approval is required before provider services become available.</p>
 
       <form id="join-form">
         <label for="businessName">Business name</label>
@@ -57,6 +58,12 @@
 
         <label for="website">Website (optional)</label>
         <input id="website" name="website" type="url" maxlength="300" placeholder="https://example.com">
+
+        <label for="password">Create password (at least 12 characters)</label>
+        <input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password">
+
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password">
 
         <p>Your information will be used to review your application. It will not automatically make your business public or verified.</p>
         <button type="submit" id="join-submit">Submit application</button>

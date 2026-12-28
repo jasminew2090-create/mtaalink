@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Your account | MtaaLink</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <script src="/assets/js/auth.js" defer></script>
+</head>
+<body data-auth-page="account">
+  <header class="auth-header">
+    <a class="brand" href="/" aria-label="MtaaLink home">
+      <span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span>
+    </a>
+    <div class="account-header-actions">
+      <a class="auth-back-link" href="/">Public site</a>
+      <button id="logout-button" class="button button-dark" type="button">Sign out</button>
+    </div>
+  </header>
+  <main class="auth-main account-main">
+    <section class="auth-card account-card" aria-labelledby="account-title">
+      <span class="eyebrow">YOUR MTAALINK ACCOUNT</span>
+      <h1 id="account-title">Welcome</h1>
+      <p id="account-email" class="auth-intro">Checking your account…</p>
+      <div class="account-details">
+        <div><span>Account type</span><strong id="account-type">—</strong></div>
+        <div id="provider-status-row" hidden><span>Business application</span><strong id="provider-status">—</strong></div>
+        <div id="verification-status-row" hidden><span>Business verification</span><strong id="verification-status">—</strong></div>
+      </div>
+      <p id="account-message" class="account-message" role="status" aria-live="polite"></p>
+      <div class="account-actions">
+        <a class="button button-dark" href="/search">Explore MtaaLink</a>
+        <a id="provider-apply-link" class="button button-outline" href="/join" hidden>Apply as a provider</a>
+      </div>
+      <p id="account-error" class="auth-message" role="alert" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="auth-footer"><a href="/">MtaaLink</a> · Your world. Connected.</footer>
+</body>
+</html>
