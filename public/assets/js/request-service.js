@@ -39,7 +39,7 @@
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(!form.reportValidity())return;
     const values=new FormData(form);
-    const payload={serviceTitle:values.get('serviceTitle'),category:values.get('category'),city:values.get('city'),country:values.get('country'),phone:values.get('phone'),description:values.get('description')};
+    const payload={serviceTitle:values.get('serviceTitle'),category:values.get('category'),city:values.get('city'),country:values.get('country'),phone:values.get('phone'),description:values.get('description'),contactSharingConsent:document.getElementById('request-consent').checked};
     submitButton.disabled=true;show(formMessage,'Submitting your request securely…');
     try{
       await api('/api/service-requests',{method:'POST',body:JSON.stringify(payload)});

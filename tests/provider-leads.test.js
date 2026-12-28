@@ -108,6 +108,7 @@ test('provider preview query matches only approved, unexpired requests for the a
   assert.equal(result.provider.businessName, 'Cleaning Nairobi');
   assert.match(queries[1].sql, /sr\.status = 'approved'/);
   assert.match(queries[1].sql, /sr\.expires_at > NOW\(\)/);
+  assert.match(queries[1].sql, /sr\.contact_sharing_consent = TRUE/);
   assert.match(queries[0].sql, /ORDER BY created_at DESC, id DESC/);
   assert.match(queries[1].sql, /sr\.category = \$2/);
   assert.match(queries[1].sql, /LOWER\(sr\.city\) = LOWER\(\$3\)/);
@@ -193,6 +194,7 @@ test('lead unlocking selects the same deterministic newest approved business pro
     requestQuery.values,
     ['lead-1', 'cleaning', 'Nairobi', 'Kenya']
   );
+  assert.match(requestQuery.sql, /contact_sharing_consent = TRUE/);
 
   assert.equal(released, true);
   assert.ok(queries.some(query => /^ROLLBACK$/i.test(query.sql.trim())));
