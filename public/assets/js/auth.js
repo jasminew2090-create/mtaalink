@@ -117,6 +117,10 @@
           document.getElementById('verification-status').textContent =
             user.providerVerificationStatus.replaceAll('_', ' ');
         }
+        if (status === 'approved') {
+          const leadsLink = document.getElementById('provider-leads-link');
+          if (leadsLink) leadsLink.hidden = false;
+        }
       } else {
         document.getElementById('account-message').textContent =
           'Your customer account is ready. Explore local services and businesses on MtaaLink.';

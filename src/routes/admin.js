@@ -25,6 +25,10 @@ function createAdminRouter(options = {}) {
   const findSession = options.findSession || defaultFindSession;
   const revokeSession = options.revokeSession || defaultRevokeSession;
   const getPool = options.getPool || (() => require('../db/pool'));
+  const serviceRequestService = options.serviceRequestService ||
+    require('../marketplace/service-requests').createServiceRequestService({ getPool });
+  const providerPaymentService = options.providerPaymentService ||
+    require('../marketplace/provider-payments');
 
   const router = express.Router();
 
@@ -1045,6 +1049,93 @@ router.patch(
     }
   }
 );
+
+  const failedWebhookQuerySchema = z.object({
+    limit: z.coerce.number().int().min(1).max(100).optional().default(50)
+  }).strict();
+
+  router.get('/payments/webhook-events/failed', requireAdmin, async (req, res, next) => {
+    if (req.admin.role !== 'super_admin') {
+      return res.status(403).json({ error: 'Super administrator access is required.' });
+    }
+    const parsed = failedWebhookQuerySchema.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid failed-webhook filters.' });
+    try {
+      const events = await providerPaymentService.listFailedWebhooks(parsed.data);
+      return res.status(200).json({ events });
+    } catch (error) { return next(error); }
+  });
+
+  const requeueWebhookSchema = z.object({
+    reason: z.string().trim().min(10).max(500)
+  }).strict();
+
+  router.post('/payments/webhook-events/:id/requeue', requireAdmin, requireValidOrigin, async (req, res, next) => {
+    if (req.admin.role !== 'super_admin') {
+      return res.status(403).json({ error: 'Super administrator access is required.' });
+    }
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid webhook event ID.' });
+    }
+    const parsed = requeueWebhookSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Provide a recovery reason between 10 and 500 characters.' });
+    try {
+      const result = await providerPaymentService.requeueFailedWebhook({
+        eventId: req.params.id,
+        adminId: req.admin.id,
+        reason: parsed.data.reason
+      });
+      return res.status(200).json({ message: 'Webhook event requeued.', event: result });
+    } catch (error) {
+      if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
+      return next(error);
+    }
+  });
+
+  const serviceRequestQuerySchema = z.object({
+    status: z.enum(['pending_review','approved','rejected','closed','cancelled','all']).optional().default('pending_review'),
+    search: z.string().trim().max(100).optional().default(''),
+    limit: z.coerce.number().int().min(1).max(50).optional().default(25),
+    offset: z.coerce.number().int().min(0).max(10000).optional().default(0)
+  }).strict();
+
+  router.get('/service-requests', requireAdmin, async (req, res, next) => {
+    const parsed = serviceRequestQuerySchema.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid service-request filters.' });
+    try {
+      const result = await serviceRequestService.listAdminRequests(parsed.data);
+      return res.status(200).json({
+        requests: result.requests,
+        pagination: { limit: parsed.data.limit, offset: parsed.data.offset, total: result.total }
+      });
+    } catch (error) { return next(error); }
+  });
+
+  const serviceRequestDecisionSchema = z.object({
+    status: z.enum(['approved','rejected']),
+    note: z.string().trim().max(1000).optional().default('')
+  }).strict();
+
+  router.patch('/service-requests/:id/status', requireAdmin, requireValidOrigin, async (req, res, next) => {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid service-request ID.' });
+    }
+    const parsed = serviceRequestDecisionSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Provide a valid service-request decision.' });
+    if (parsed.data.status === 'rejected' && parsed.data.note.length < 10) {
+      return res.status(400).json({ error: 'A rejection reason of at least 10 characters is required.' });
+    }
+    try {
+      const result = await serviceRequestService.reviewRequest({
+        requestId: req.params.id, adminId: req.admin.id,
+        status: parsed.data.status, note: parsed.data.note
+      });
+      return res.status(200).json({ message: `Service request ${parsed.data.status}.`, request: result });
+    } catch (error) {
+      if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
+      return next(error);
+    }
+  });
 
   return router;
 }

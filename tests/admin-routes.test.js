@@ -207,3 +207,21 @@ test('login rejects unexpected input properties', async () => {
 
   assert.equal(response.status, 400);
 });
+
+
+test('failed webhook queue rejects unauthenticated requests', async () => {
+  const response = await fetch(`${baseUrl}/api/admin/payments/webhook-events/failed`);
+  assert.equal(response.status, 401);
+});
+
+test('failed webhook recovery rejects unauthenticated requests', async () => {
+  const response = await fetch(
+    `${baseUrl}/api/admin/payments/webhook-events/00000000-0000-4000-8000-000000000007/requeue`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:3000' },
+      body: JSON.stringify({ reason: 'Retry after checking Paystack availability.' })
+    }
+  );
+  assert.equal(response.status, 401);
+});

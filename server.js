@@ -14,16 +14,56 @@ if (process.env.NODE_ENV === 'production') {
 
 app.use(helmet());
 app.use(compression());
+app.use('/api/paystack/webhook', express.raw({ type: 'application/json', limit: '100kb' }));
 app.use(express.json({limit:'20kb'}));
 app.use(express.urlencoded({extended:false,limit:'20kb'}));
-app.use('/api',rateLimit({windowMs:900000,limit:100,standardHeaders:'draft-8',legacyHeaders:false}));
-app.get('/api/health',(req,res)=>res.status(200).json({status:'ok',application:'MtaaLink',message:'Your world. Connected.'}));
+app.use('/api',rateLimit({windowMs:900000,limit:100,standardHeaders:'draft-8',legacyHeaders:false,skip:req=>req.path==='/paystack/webhook'}));
+app.get('/api/health', async (req, res) => {
+  const usePostgres = Boolean(process.env.DATABASE_URL?.trim()) &&
+    process.env.NODE_ENV !== 'test';
+
+  if (!usePostgres) {
+    return res.status(200).json({
+      status: 'ok',
+      application: 'MtaaLink',
+      storage: 'json',
+      database: 'not_used',
+      message: 'Your world. Connected.'
+    });
+  }
+
+  try {
+    const pool = require('./src/db/pool');
+    await pool.query('SELECT 1');
+
+    return res.status(200).json({
+      status: 'ok',
+      application: 'MtaaLink',
+      storage: 'postgresql',
+      database: 'connected',
+      message: 'Your world. Connected.'
+    });
+  } catch (error) {
+    console.error('Health check could not reach PostgreSQL:', error.message);
+
+    return res.status(503).json({
+      status: 'error',
+      application: 'MtaaLink',
+      storage: 'postgresql',
+      database: 'unavailable'
+    });
+  }
+});
 app.get('/join',(req,res)=>res.sendFile(path.join(__dirname,'public','join.html')));
 app.get('/search',(req,res)=>res.sendFile(path.join(__dirname,'public','search.html')));
 app.get('/admin',(req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
 app.get('/login',(req,res)=>res.sendFile(path.join(__dirname,'public','login.html')));
 app.get('/register',(req,res)=>res.sendFile(path.join(__dirname,'public','register.html')));
 app.get('/account',(req,res)=>res.sendFile(path.join(__dirname,'public','account.html')));
+app.get('/request-service',(req,res)=>res.sendFile(path.join(__dirname,'public','request-service.html')));
+app.get('/admin/requests',(req,res)=>res.sendFile(path.join(__dirname,'public','admin-requests.html')));
+app.get('/provider/leads',(req,res)=>res.sendFile(path.join(__dirname,'public','provider-leads.html')));
+app.get('/provider/payment/callback',(req,res)=>res.sendFile(path.join(__dirname,'public','provider-leads.html')));
 function validateProductionConfig() {
   const email = process.env.ADMIN_EMAIL?.trim();
   const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
@@ -85,6 +125,12 @@ async function start() {
   const providerRoutes = require('./src/routes/providers');
   app.use('/api', providerRoutes);
 
+  const serviceRequestRoutes = require('./src/routes/service-requests');
+  app.use('/api', serviceRequestRoutes);
+
+  const providerPaymentRoutes = require('./src/routes/provider-payments');
+  app.use('/api', providerPaymentRoutes);
+
   // Register fallback middleware only after every application route.
   app.use(express.static(path.join(__dirname, 'public')));
   app.use((req, res) => res.status(404).json({ error: 'Route not found.' }));
@@ -93,9 +139,34 @@ async function start() {
     res.status(500).json({ error: 'An unexpected server error occurred.' });
   });
 
-  app.listen(PORT, () => {
+  const paymentService = require('./src/marketplace/provider-payments');
+  if (process.env.NODE_ENV === 'production') {
+    paymentService.startWebhookWorker();
+  }
+
+  const httpServer = app.listen(PORT, () => {
     console.log('MtaaLink running at http://localhost:' + PORT);
   });
+
+  let shuttingDown = false;
+  async function shutdown(signal) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log('MtaaLink shutting down:', signal);
+    httpServer.close(async () => {
+      try {
+        await paymentService.stopWebhookWorker();
+        const pool = require('./src/db/pool');
+        await pool.end();
+      } catch (error) {
+        console.error('Shutdown cleanup failed:', error.message);
+        process.exitCode = 1;
+      }
+    });
+    setTimeout(() => process.exit(1), 15000).unref();
+  }
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
 }
 
 start().catch(error => {

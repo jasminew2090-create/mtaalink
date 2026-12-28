@@ -1,0 +1,43 @@
+ .provider-leads-nav { display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap; }
+.provider-leads-main { width:min(1080px, calc(100% - 2rem)); margin:3.5rem auto 5rem; }
+.provider-leads-intro { padding:2.25rem; border-radius:22px; background:linear-gradient(135deg,#101c2c,#203c55); color:#fff; box-shadow:0 18px 50px rgba(16,28,44,.14); }
+.provider-leads-intro .eyebrow { color:#a9d5e6; }
+.provider-leads-intro h1 { margin:.55rem 0 .5rem; color:#fff; font-size:clamp(2rem,5vw,3.15rem); line-height:1.08; }
+.provider-leads-subtitle { color:#e0eaf0; margin:.5rem 0 1.25rem; }
+.provider-leads-privacy { display:inline-block; margin:.25rem 0 0; padding:.65rem .85rem; border:1px solid rgba(255,255,255,.22); border-radius:10px; color:#fff; font-size:.92rem; }
+.provider-leads-content { margin-top:2.5rem; }
+.provider-leads-heading { display:flex; justify-content:space-between; align-items:end; gap:1rem; margin-bottom:1rem; }
+.provider-leads-heading h2 { margin:.25rem 0 0; color:#142337; font-size:1.65rem; }
+.provider-leads-count { border-radius:999px; background:#e9f1f5; color:#24445a; padding:.45rem .8rem; font-weight:700; white-space:nowrap; }
+.provider-leads-message { padding:1rem 1.1rem; border:1px solid #dce5eb; border-radius:12px; color:#33475a; background:#f7fafc; }
+.provider-leads-message[hidden] { display:none; }
+.provider-leads-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.provider-lead-card { min-width:0; padding:1.25rem; border:1px solid #dce5eb; border-radius:16px; background:#fff; box-shadow:0 8px 26px rgba(16,28,44,.055); }
+.provider-lead-card-top { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; }
+.provider-lead-category { color:#426175; font-size:.78rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+.provider-lead-approved { padding:.35rem .6rem; border-radius:999px; color:#176044; background:#e7f5ed; font-size:.78rem; font-weight:700; }
+.provider-lead-card h3 { margin:1rem 0 .35rem; color:#17283b; font-size:1.25rem; }
+.provider-lead-location { color:#53687a; font-size:.92rem; margin:.25rem 0 .9rem; }
+.provider-lead-description { color:#304457; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.provider-lead-card-bottom { display:flex; justify-content:space-between; align-items:center; gap:.8rem; margin-top:1.1rem; padding-top:.9rem; border-top:1px solid #edf1f4; color:#627587; font-size:.82rem; }
+.provider-lead-protected { font-weight:700; color:#315c76; }
+.provider-leads-footnote { margin-top:1.5rem; color:#687b8c; font-size:.88rem; line-height:1.6; }
+@media (max-width:700px) { .provider-leads-main { margin:1.5rem auto 3rem; } .provider-leads-intro { padding:1.5rem; border-radius:16px; } .provider-leads-grid { grid-template-columns:1fr; } .provider-leads-heading { align-items:start; } .provider-leads-nav { gap:.7rem; } }
+
+
+/* Provider wallet and paid contact-unlock controls */
+.provider-wallet{margin-top:1.25rem;padding:1.5rem;border:1px solid #dce5eb;border-radius:18px;background:#fff;box-shadow:0 8px 26px rgba(16,28,44,.055)}
+.provider-wallet-heading,.provider-wallet-actions{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.provider-wallet-heading h2{margin:.25rem 0 0;color:#17283b;font-size:1.35rem}
+.provider-wallet-balance{display:grid;gap:.15rem;text-align:right;color:#607487;font-size:.82rem}
+.provider-wallet-balance strong{font-size:1.8rem;line-height:1.1;color:#142f43}
+.provider-wallet-actions p{margin:.35rem 0;color:#53687a;flex:1 1 260px}
+.provider-wallet-note,.provider-payment-history{color:#687b8c;font-size:.85rem;line-height:1.55}
+.provider-payment-history{margin-top:.8rem;border-top:1px solid #edf1f4;padding-top:.8rem}
+.provider-payment-row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0}
+.provider-lead-unlock{margin-top:1rem;display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+.provider-lead-contact{margin-top:1rem;padding:1rem;border-radius:12px;background:#f2f7fa;border:1px solid #dce8ef;color:#243b50;overflow-wrap:anywhere}
+.provider-lead-contact p{margin:.35rem 0}
+.provider-lead-contact a{color:#205d82}
+.provider-lead-locked{color:#53687a;font-size:.88rem}
+@media(max-width:700px){.provider-wallet{padding:1.1rem}.provider-wallet-balance{text-align:left}.provider-wallet-heading{align-items:start}}

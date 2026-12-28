@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="description" content="Tell MtaaLink what service you need. Submit a free request for review by our team.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Request a service | MtaaLink</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/request-service.css">
+  <script src="/assets/js/request-service.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span></a>
+    <nav class="request-nav"><a href="/search">Find a provider</a><a class="button button-dark" href="/account">My account</a></nav>
+  </header>
+  <main class="request-page">
+    <section class="request-intro">
+      <span class="eyebrow">YOUR REQUEST, YOUR TERMS</span>
+      <h1>Tell us what you need.</h1>
+      <p>Describe the job and where you need help. MtaaLink reviews each request before sharing a limited preview with relevant approved providers.</p>
+      <div class="request-promise"><strong>Free for customers.</strong><span>Your contact details are not displayed publicly. They are shared only with an approved provider who uses a lead credit to unlock your request.</span></div>
+    </section>
+    <section class="request-card">
+      <div id="request-auth-message" class="request-message" role="status" aria-live="polite">Checking your MtaaLink account…</div>
+      <form id="service-request-form" hidden>
+        <div class="request-form-heading"><h2>Describe your service request</h2><p>Give providers enough detail to understand the job. Do not include passwords, identity numbers or payment details.</p></div>
+        <label for="service-title">What do you need done?</label>
+        <input id="service-title" name="serviceTitle" minlength="5" maxlength="120" required placeholder="For example: Deep cleaning for a two-bedroom home">
+        <label for="service-category">Choose a category</label>
+        <select id="service-category" name="category" required>
+          <option value="">Select a service category</option><option value="home-services">Home services</option><option value="cleaning">Cleaning</option><option value="professional">Professional services</option><option value="beauty-wellness">Beauty &amp; wellness</option><option value="transport">Transport</option><option value="local-business">Local businesses</option>
+        </select>
+        <div class="request-grid"><div><label for="service-city">Town or city</label><input id="service-city" name="city" minlength="2" maxlength="100" required placeholder="Nairobi"></div><div><label for="service-country">Country</label><input id="service-country" name="country" minlength="2" maxlength="80" required value="Kenya"></div></div>
+        <label for="service-phone">Phone number for provider contact</label>
+        <input id="service-phone" name="phone" type="tel" minlength="7" maxlength="25" autocomplete="tel" required placeholder="+254 7XX XXX XXX">
+        <p class="request-field-help">Use a number you are comfortable sharing with a provider who unlocks your request.</p>
+        <label for="service-description">Describe the work</label>
+        <textarea id="service-description" name="description" minlength="30" maxlength="1500" rows="6" required placeholder="Explain what needs to be done, when you need it and any important job details."></textarea>
+        <label class="request-consent"><input id="request-consent" type="checkbox" required><span>I understand that MtaaLink reviews requests before listing them, and my phone number may be shared with an approved provider who spends a lead credit to unlock my request.</span></label>
+        <button id="request-submit" class="button button-dark" type="submit">Submit service request <span>→</span></button>
+        <p id="request-form-message" class="request-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="my-requests"><div class="request-form-heading"><h2>Your recent requests</h2><p>Track whether each request is awaiting review, approved or closed.</p></div><div id="customer-requests-list" class="customer-requests-list"><p class="request-muted">Your requests will appear here after you sign in.</p></div></section>
+  </main>
+  <footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span></a><p>Your world. Connected.</p><span>© <span id="year"></span> MtaaLink.</span></footer>
+</body>
+</html>
