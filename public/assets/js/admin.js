@@ -760,13 +760,10 @@
         )
       );
 
-      item.append(
-        element(
-          'time',
-          '',
-          `${record.administrator_email} · ${formatDate(record.created_at)}`
-        )
-      );
+      const actorLabel = record.actor_type === 'provider'
+        ? `Provider submission · ${record.actor_email || 'provider'}`
+        : `Administrator · ${record.actor_email || 'administrator'}`;
+      item.append(element('time', '', `${actorLabel} · ${formatDate(record.created_at)}`));
 
       if (record.from_status || record.to_status) {
         item.append(

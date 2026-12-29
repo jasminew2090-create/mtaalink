@@ -586,7 +586,7 @@ router.get(
 
       const evidence = await pool.query(
         `SELECT id, evidence_type, title, description, source,
-                status, recorded_by, reviewed_by, review_note,
+                status, recorded_by, submitted_by_user_id, reviewed_by, review_note,
                 created_at, reviewed_at
          FROM provider_verification_evidence
          WHERE application_id = $1
@@ -597,9 +597,11 @@ router.get(
       const history = await pool.query(
         `SELECT h.id, h.event_type, h.from_status, h.to_status,
                 h.note, h.created_at, h.evidence_id,
-                a.email AS administrator_email
+                COALESCE(a.email, u.email) AS actor_email,
+                CASE WHEN h.admin_user_id IS NULL THEN 'provider' ELSE 'administrator' END AS actor_type
          FROM provider_verification_history h
-         JOIN admin_users a ON a.id = h.admin_user_id
+         LEFT JOIN admin_users a ON a.id = h.admin_user_id
+         LEFT JOIN marketplace_users u ON u.id = h.marketplace_user_id
          WHERE h.application_id = $1
          ORDER BY h.created_at DESC, h.id DESC
          LIMIT 100`,

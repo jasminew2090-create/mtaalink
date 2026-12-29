@@ -1,0 +1,21 @@
+.provider-verification-main{width:min(100% - 32px,920px);margin:0 auto;padding:48px 0 64px}
+.provider-verification-nav{display:flex;align-items:center;gap:18px}
+.provider-verification-intro{margin-bottom:24px}
+.provider-verification-intro h1{margin:12px 0;color:var(--navy);font-size:clamp(28px,4vw,38px)}
+.provider-verification-intro p{color:#536171;font-size:14px;line-height:1.7}
+.provider-verification-status{font-weight:800}
+.provider-verification-panel{margin-top:18px;padding:26px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.provider-verification-panel h2{margin:0 0 12px;color:var(--navy);font-size:20px}
+.provider-verification-panel>p{color:#536171;font-size:13px;line-height:1.65}
+#provider-verification-form{display:grid;gap:10px;margin-top:18px}
+#provider-verification-form label{color:var(--navy);font-size:12px;font-weight:800}
+#provider-verification-form input,#provider-verification-form select,#provider-verification-form textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font:inherit;color:var(--navy);background:#fff}
+#provider-verification-form textarea{resize:vertical;line-height:1.6}
+#provider-verification-form button{justify-self:start;margin-top:6px}
+.provider-verification-privacy{padding:12px;border-radius:8px;background:#f5f8f7;color:#536171;font-size:12px;line-height:1.6}
+.provider-evidence-list{display:grid;gap:12px}
+.provider-evidence-card{padding:16px;border:1px solid var(--border);border-radius:9px}
+.provider-evidence-card h3{margin:0 0 7px;color:var(--navy);font-size:15px}
+.provider-evidence-card p{margin:5px 0;color:#536171;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.provider-evidence-state{font-size:11px;font-weight:900;text-transform:capitalize}
+@media(max-width:600px){.provider-verification-main{padding-top:30px}.provider-verification-panel{padding:20px 16px}.provider-verification-nav{gap:10px}.provider-verification-nav .auth-back-link:last-child{display:none}#provider-verification-form button{width:100%}}

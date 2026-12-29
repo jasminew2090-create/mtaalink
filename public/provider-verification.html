@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Submit business verification evidence details to MtaaLink for administrator review.">
+  <title>Business verification | MtaaLink</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <link rel="stylesheet" href="/assets/css/provider-verification.css">
+  <script src="/assets/js/provider-verification.js" defer></script>
+</head>
+<body data-provider-verification-page>
+  <header class="auth-header">
+    <a class="brand" href="/" aria-label="MtaaLink home">
+      <span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span>
+    </a>
+    <nav class="provider-verification-nav" aria-label="Account navigation">
+      <a class="auth-back-link" href="/account">Your account</a>
+      <a class="auth-back-link" href="/provider/leads">Matching leads</a>
+    </nav>
+  </header>
+  <main class="provider-verification-main">
+    <section class="provider-verification-intro" aria-labelledby="provider-verification-title">
+      <span class="eyebrow">YOUR PROVIDER WORKSPACE</span>
+      <h1 id="provider-verification-title">Business verification</h1>
+      <p id="provider-verification-business">Checking your business application…</p>
+      <p id="provider-verification-status" class="provider-verification-status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="provider-verification-panel" aria-labelledby="provider-evidence-title">
+      <h2 id="provider-evidence-title">Submit evidence details</h2>
+      <p id="provider-verification-message" role="status" aria-live="polite">Loading your verification status…</p>
+      <form id="provider-verification-form" hidden>
+        <label for="provider-evidence-type">Evidence type</label>
+        <select id="provider-evidence-type" name="evidenceType" required>
+          <option value="business_registration">Business registration</option>
+          <option value="operating_address">Operating address</option>
+          <option value="contact_ownership">Business contact ownership</option>
+          <option value="professional_license">Professional licence</option>
+          <option value="insurance">Insurance</option>
+          <option value="website_presence">Website presence</option>
+          <option value="other">Other</option>
+        </select>
+        <label for="provider-evidence-title">Evidence title</label>
+        <input id="provider-evidence-title" name="title" minlength="3" maxlength="160" required>
+        <label for="provider-evidence-description">Details for the reviewer</label>
+        <textarea id="provider-evidence-description" name="description" minlength="10" maxlength="1000" rows="5" required></textarea>
+        <p class="provider-verification-privacy">This form records evidence details only. Do not enter passwords, full identity numbers, bank details or private document links. Secure document submission is not available here yet.</p>
+        <button class="button button-dark" type="submit">Submit for review</button>
+      </form>
+    </section>
+    <section class="provider-verification-panel" aria-labelledby="provider-evidence-history-title">
+      <h2 id="provider-evidence-history-title">Submitted evidence and decisions</h2>
+      <div id="provider-evidence-list" class="provider-evidence-list" aria-live="polite">
+        <p>Loading evidence records…</p>
+      </div>
+    </section>
+  </main>
+  <footer class="auth-footer"><a href="/">MtaaLink</a> · Your world. Connected.</footer>
+</body>
+</html>

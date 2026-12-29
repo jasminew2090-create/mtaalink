@@ -38,3 +38,19 @@
 #join-submit{width:100%;margin-top:10px}
 #join-message{min-height:22px;color:var(--teal-dark)}
 @media(max-width:600px){.auth-header{min-height:68px;padding:0 5%}.auth-card{padding:29px 22px}.auth-main{padding:35px 14px 50px}.account-header-actions{gap:10px}.account-header-actions .auth-back-link{display:none}.account-details>div{align-items:flex-start;flex-direction:column;gap:7px}.account-details strong{text-align:left}.account-actions{flex-direction:column}.account-actions .button{width:100%}#join-form{padding:22px 17px}}
+
+
+/* MTAALINK ACCOUNT WORKSPACES */
+.account-workspaces{display:grid;gap:16px;margin-top:25px}
+.account-workspace{min-width:0;padding:22px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.account-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.account-workspace-label{color:var(--teal-dark);font-size:10px;font-weight:900;letter-spacing:.12em}
+.account-workspace-tag{padding:5px 9px;border-radius:20px;background:#eef7f3;color:var(--teal-dark);font-size:10px;font-weight:800}
+.account-workspace h2{margin:13px 0 8px;color:var(--navy);font-size:19px;line-height:1.3}
+.account-workspace>p{color:#536171;font-size:13px;line-height:1.65}
+.account-workspace .provider-workspace-intro{margin-bottom:16px}
+.account-workspace .account-details{margin:16px 0}
+.account-workspace .account-message{margin:14px 0 0}
+.account-workspace-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.account-workspace-actions .button{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:600px){.account-workspace{padding:19px 17px}.account-workspace-actions{flex-direction:column}.account-workspace-actions .button{width:100%}}

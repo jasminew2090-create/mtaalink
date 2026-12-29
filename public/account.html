@@ -25,16 +25,40 @@
       <span class="eyebrow">YOUR MTAALINK ACCOUNT</span>
       <h1 id="account-title">Welcome</h1>
       <p id="account-email" class="auth-intro">Checking your account…</p>
-      <div class="account-details">
-        <div><span>Account type</span><strong id="account-type">—</strong></div>
-        <div id="provider-status-row" hidden><span>Business application</span><strong id="provider-status">—</strong></div>
-        <div id="verification-status-row" hidden><span>Business verification</span><strong id="verification-status">—</strong></div>
-      </div>
-      <p id="account-message" class="account-message" role="status" aria-live="polite"></p>
-      <div class="account-actions">
-        <a class="button button-dark" href="/search">Explore MtaaLink</a>
-        <a id="provider-leads-link" class="button button-outline" href="/provider/leads" hidden>View matching leads</a>
-        <a id="provider-apply-link" class="button button-outline" href="/join" hidden>Add your business</a>
+      <div class="account-workspaces" aria-label="Your MtaaLink workspaces">
+        <section class="account-workspace customer-workspace" aria-labelledby="customer-workspace-title">
+          <div class="account-workspace-heading">
+            <span class="account-workspace-label">CUSTOMER WORKSPACE</span>
+            <span class="account-workspace-tag">Always free</span>
+          </div>
+          <h2 id="customer-workspace-title">Find and request local services</h2>
+          <p>Browse local providers and request the services you need. Customers do not pay MtaaLink.</p>
+          <div class="account-workspace-actions">
+            <a class="button button-dark" href="/search">Find a service</a>
+            <a class="button button-outline" href="/request-service.html">Request a service</a>
+          </div>
+        </section>
+
+        <section class="account-workspace provider-workspace" aria-labelledby="provider-workspace-title">
+          <div class="account-workspace-heading">
+            <span class="account-workspace-label">PROVIDER WORKSPACE</span>
+            <span class="account-workspace-tag">For businesses</span>
+          </div>
+          <h2 id="provider-workspace-title">Grow your business with MtaaLink</h2>
+          <p id="provider-workspace-status" class="provider-workspace-intro" aria-live="polite">You have not submitted a provider application. Apply using this same account. Administrator approval is required before you can access matching leads.</p>
+          <p class="provider-workspace-pricing">Browsing matching leads is free; each lead unlock costs KES 100. There is no subscription or commission at launch.</p>
+          <div class="account-details">
+            <div><span>Account type</span><strong id="account-type">—</strong></div>
+            <div id="provider-status-row" hidden><span>Business application</span><strong id="provider-status">—</strong></div>
+            <div id="verification-status-row" hidden><span>Business verification</span><strong id="verification-status">—</strong></div>
+          </div>
+          <p id="account-message" class="account-message" role="status" aria-live="polite"></p>
+          <div class="account-workspace-actions">
+            <a id="provider-leads-link" class="button button-dark" href="/provider/leads" hidden>View matching leads</a>
+            <a id="provider-verification-link" class="button button-outline" href="/provider/verification" hidden>Submit verification evidence</a>
+            <a id="provider-apply-link" class="button button-outline" href="/join" hidden>Add your business</a>
+          </div>
+        </section>
       </div>
       <p id="account-error" class="auth-message" role="alert" aria-live="polite"></p>
     </section>
