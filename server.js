@@ -63,6 +63,7 @@ app.get('/account',(req,res)=>res.sendFile(path.join(__dirname,'public','account
 app.get('/request-service',(req,res)=>res.sendFile(path.join(__dirname,'public','request-service.html')));
 app.get('/admin/requests',(req,res)=>res.sendFile(path.join(__dirname,'public','admin-requests.html')));
 app.get('/provider/leads',(req,res)=>res.sendFile(path.join(__dirname,'public','provider-leads.html')));
+app.get('/provider/verification',(req,res)=>res.sendFile(path.join(__dirname,'public','provider-verification.html')));
 app.get('/provider/payment/callback',(req,res)=>res.sendFile(path.join(__dirname,'public','provider-leads.html')));
 function validateProductionConfig() {
   const email = process.env.ADMIN_EMAIL?.trim();

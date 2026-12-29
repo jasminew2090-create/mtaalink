@@ -22,6 +22,20 @@ const categories = [
   'local-business'
 ];
 
+const providerEvidenceSchema = z.object({
+  evidenceType: z.enum([
+    'business_registration',
+    'operating_address',
+    'contact_ownership',
+    'professional_license',
+    'insurance',
+    'website_presence',
+    'other'
+  ]),
+  title: z.string().trim().min(3).max(160),
+  description: z.string().trim().min(10).max(1000)
+}).strict();
+
 const applicationSchema = z.object({
   businessName: z.string().trim().min(2).max(120),
   contactName: z.string().trim().min(2).max(100),
@@ -37,7 +51,8 @@ const applicationSchema = z.object({
 function createProviderRouter({
   authService = defaultAuthService,
   saveApplication = defaultSubmitApplication,
-  getApprovedProviders = defaultListApprovedProviders
+  getApprovedProviders = defaultListApprovedProviders,
+  getPool = () => require('../db/pool')
 } = {}) {
   const router = express.Router();
   const applicationLimiter = rateLimit({
@@ -46,6 +61,13 @@ function createProviderRouter({
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: { error: 'Too many applications. Please try again later.' }
+  });
+  const verificationLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 8,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Too many evidence submissions. Please try again later.' }
   });
 
 router.get('/providers/categories', (req, res) => {
@@ -148,6 +170,152 @@ router.post('/provider-applications', applicationLimiter, async (req, res, next)
       return res.status(409).json({ error: error.message });
     }
     return next(error);
+  }
+});
+
+
+
+/* Provider-owned business verification evidence submission.
+ * This endpoint accepts metadata only; private documents are not uploaded here.
+ */
+router.get('/provider/verification', async (req, res, next) => {
+  preventCaching(res);
+  try {
+    const token = authRoutes.getUserToken(req);
+    const user = token ? await authService.findSession(token) : null;
+    if (!user) return res.status(401).json({ error: 'Authentication required.' });
+
+    const pool = getPool();
+    const applicationResult = await pool.query(
+      `SELECT id, business_name, status, verification_status
+       FROM provider_applications
+       WHERE account_user_id = $1
+       ORDER BY created_at DESC, id DESC
+       LIMIT 1`,
+      [user.id]
+    );
+
+    if (!applicationResult.rowCount) {
+      return res.status(404).json({ error: 'No business application is linked to this account.' });
+    }
+
+    const application = applicationResult.rows[0];
+    const evidenceResult = await pool.query(
+      `SELECT id, evidence_type, title, description, source, status,
+              review_note, created_at, reviewed_at
+       FROM provider_verification_evidence
+       WHERE application_id = $1
+       AND submitted_by_user_id = $2
+       ORDER BY created_at DESC, id DESC`,
+      [application.id, user.id]
+    );
+
+    return res.status(200).json({
+      application: {
+        businessName: application.business_name,
+        status: application.status,
+        verificationStatus: application.verification_status
+      },
+      evidence: evidenceResult.rows
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post('/provider/verification/evidence', verificationLimiter, async (req, res, next) => {
+  preventCaching(res);
+  if (!hasValidOrigin(req)) {
+    return res.status(403).json({ error: 'Request origin not allowed.' });
+  }
+
+  const token = authRoutes.getUserToken(req);
+  let user;
+  try {
+    user = token ? await authService.findSession(token) : null;
+  } catch (error) {
+    return next(error);
+  }
+  if (!user) return res.status(401).json({ error: 'Authentication required.' });
+
+  const parsed = providerEvidenceSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Provide a valid evidence type, title and description. Do not include file uploads or document URLs.' });
+  }
+
+  let client;
+  let transactionStarted = false;
+  try {
+    client = await getPool().connect();
+    await client.query('BEGIN');
+    transactionStarted = true;
+
+    const current = await client.query(
+      `SELECT id, status, verification_status
+       FROM provider_applications
+       WHERE account_user_id = $1
+       ORDER BY created_at DESC, id DESC
+       LIMIT 1
+       FOR UPDATE`,
+      [user.id]
+    );
+
+    if (!current.rowCount) {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
+      return res.status(404).json({ error: 'No business application is linked to this account.' });
+    }
+
+    const application = current.rows[0];
+    if (application.status !== 'approved') {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
+      return res.status(409).json({ error: 'Your business application must be approved before verification evidence can be submitted.' });
+    }
+    if (application.verification_status !== 'in_review') {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
+      return res.status(409).json({ error: 'An administrator must start business verification review before you can submit evidence.' });
+    }
+
+    const evidenceId = require('node:crypto').randomUUID();
+    const item = parsed.data;
+    await client.query(
+      `INSERT INTO provider_verification_evidence
+         (id, application_id, evidence_type, title, description,
+          source, status, recorded_by, submitted_by_user_id)
+       VALUES ($1, $2, $3, $4, $5, 'provider_submitted', 'pending', NULL, $6)`,
+      [evidenceId, application.id, item.evidenceType, item.title, item.description, user.id]
+    );
+
+    await client.query(
+      `INSERT INTO provider_verification_history
+         (id, application_id, evidence_id, admin_user_id, marketplace_user_id,
+          event_type, from_status, to_status, note)
+       VALUES ($1, $2, $3, NULL, $4, 'evidence_submitted', NULL, 'pending', $5)`,
+      [require('node:crypto').randomUUID(), application.id, evidenceId, user.id, `Provider submitted evidence: ${item.title}`]
+    );
+
+    await client.query('COMMIT');
+    transactionStarted = false;
+    return res.status(201).json({
+      message: 'Your evidence details have been submitted for administrator review.',
+      evidence: {
+        id: evidenceId,
+        evidence_type: item.evidenceType,
+        title: item.title,
+        description: item.description,
+        source: 'provider_submitted',
+        status: 'pending'
+      }
+    });
+  } catch (error) {
+    if (client && transactionStarted) {
+      try { await client.query('ROLLBACK'); } catch {}
+    }
+    return next(error);
+  } finally {
+    if (client) client.release();
   }
 });
 

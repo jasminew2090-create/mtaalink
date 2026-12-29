@@ -142,6 +142,10 @@
 
       if (status === 'approved') {
         document.getElementById('provider-leads-link').hidden = false;
+        const verificationLink = document.getElementById('provider-verification-link');
+        if (verificationLink) {
+          verificationLink.hidden = false;
+        }
       }
 
       if (status === 'rejected' || !status) {
