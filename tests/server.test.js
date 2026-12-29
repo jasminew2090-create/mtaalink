@@ -77,6 +77,8 @@ test('provider registration page is served', async () => {
   const html = await response.text();
   assert.equal(response.status, 200);
   assert.match(html, /join-form/);
+  assert.match(html, /join-title/);
+  assert.match(html, /Create your MtaaLink account and add your business/);
 });
 
 
@@ -91,12 +93,28 @@ test('admin dashboard is served at /admin', async () => {
   assert.match(html, /noindex, nofollow/);
 });
 
+test('customer request workspace uses the shared admin shell', async () => {
+  const response = await fetch(`${base}/admin/requests`);
+  const html = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(html, /noindex,nofollow/);
+  assert.match(html, /class="dashboard-layout admin-requests-layout"/);
+  assert.match(html, /href="\/admin#applications"/);
+  assert.match(html, /href="\/admin#verification"/);
+  assert.match(html, /aria-current="page"/);
+  assert.match(html, /id="admin-request-list"/);
+  assert.equal(html.toLowerCase().split('</body>').length - 1, 1);
+});
+
 test('admin stylesheet is served', async () => {
   const response = await fetch(`${base}/assets/css/admin.css`);
   const css = await response.text();
 
   assert.equal(response.status, 200);
   assert.match(css, /\.dashboard-layout/);
+  assert.match(css, /\.admin-navigation/);
+  assert.match(css, /grid-column:1\/-1/);
   assert.match(css, /@media/);
 });
 
@@ -107,8 +125,22 @@ test('admin JavaScript is served', async () => {
   assert.equal(response.status, 200);
   assert.match(javascript, /restoreSession/);
   assert.match(javascript, /submitDecision/);
+  assert.ok(javascript.includes('function switchWorkspace(name, loadData = true)'));
+  assert.ok(javascript.includes("name === 'verification' && loadData"));
+  assert.equal(javascript.split('const initialWorkspace = restoreInitialWorkspace();').length - 1, 2);
+  assert.ok(javascript.includes("window.location.hash === '#verification'"));
 });
 
+
+test('customer request dashboard script is served', async () => {
+  const response = await fetch(`${base}/assets/js/admin-requests.js`);
+  const javascript = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(javascript, /requestSequence/);
+  assert.match(javascript, /admin-request-admin-email/);
+  assert.match(javascript, /aria-pressed/);
+});
 
 test('public customer login page is served', async () => {
   const response = await fetch(`${base}/login`);
@@ -131,6 +163,7 @@ test('public account page is served without embedding account data', async () =>
   const html = await response.text();
   assert.equal(response.status, 200);
   assert.match(html, /id=\"account-title\"/);
+  assert.match(html, /Add your business/);
   assert.match(html, /noindex, nofollow/);
 });
 

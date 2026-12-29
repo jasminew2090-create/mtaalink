@@ -21,6 +21,8 @@
   function prepareForExistingAccount(user) {
     signedInUser = user;
 
+    const heading = document.getElementById('join-title');
+    const intro = document.getElementById('join-intro');
     const nameField = document.getElementById('contactName');
     const emailField = document.getElementById('email');
 
@@ -42,21 +44,31 @@
     }
 
     if (user.providerStatus === 'pending' || user.providerStatus === 'approved') {
+      const isPending = user.providerStatus === 'pending';
+      heading.textContent = isPending
+        ? 'Your business application is under review.'
+        : 'Your business is approved on MtaaLink.';
+      intro.textContent = isPending
+        ? 'Your application is already linked to this account. You can keep using MtaaLink as a customer while the administrator reviews your business.'
+        : 'Your business application has been approved. Open your account to access provider features and continue using customer features with the same login.';
       showAccountMessage(
-        user.providerStatus === 'pending'
-          ? 'Your account already has a provider application awaiting administrator review. You can continue using MtaaLink as a customer.'
-          : 'Your business application is already approved. Open your account to access your provider features.',
+        isPending
+          ? 'No second account is needed. You can check your application status from your MtaaLink account.'
+          : 'Your provider access is ready. Your account also remains available for finding and requesting local services.',
         true
       );
       form.hidden = true;
       return;
     }
 
+    heading.textContent = 'Add your business to your MtaaLink account.';
+    intro.textContent = 'You are already signed in. Complete your business details below and we will link the application to this account. You do not need another login or password.';
+
     form.hidden = false;
     button.disabled = false;
 
     showAccountMessage(
-      `You are signed in as ${user.email}. This application will be linked to your existing MtaaLink account; no new password or account is needed.`
+      `Signed in as ${user.email}. Your business application will be linked to this account; no second account or password is needed.`
     );
     button.textContent = 'Submit provider application';
   }

@@ -1,8 +1,94 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Customer requests | MtaaLink Admin</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/admin.css"><link rel="stylesheet" href="/assets/css/admin-requests.css"><script src="/assets/js/admin-requests.js" defer></script></head>
-<body class="admin-body"><header class="site-header"><a class="brand" href="/admin"><span class="brand-mark">m</span><span>Mtaa<span class="brand-accent">Link</span></span></a><nav class="request-nav"><a href="/admin">Admin control center</a><button id="admin-request-logout" class="button button-dark" type="button">Sign out</button></nav></header>
-<main class="admin-request-page"><div class="workspace-heading"><div><span class="admin-eyebrow">MARKETPLACE DEMAND</span><h1>Customer service requests</h1><p>Review each request before it is shown to approved providers. Customer contact details remain private during review.</p></div><button id="admin-request-refresh" class="button refresh-button" type="button">↻ Refresh</button></div>
-<section class="applications-panel"><div class="panel-heading"><div><h2>Request review queue</h2><p>Approve genuine requests with enough detail for providers to respond.</p></div><span id="admin-request-count" class="results-count">Loading…</span></div>
-<div class="application-toolbar"><div class="status-filters"><button class="filter-button active" data-status="pending_review" type="button">Pending review</button><button class="filter-button" data-status="approved" type="button">Approved</button><button class="filter-button" data-status="rejected" type="button">Rejected</button><button class="filter-button" data-status="all" type="button">All</button></div><input id="admin-request-search" class="application-search" type="search" placeholder="Search requests…" aria-label="Search customer requests"></div>
-<p id="admin-request-message" class="dashboard-message" role="status" aria-live="polite"></p><div id="admin-request-list" class="applications-list" aria-live="polite"><div class="loading-state">Loading requests…</div></div>
-<div class="pagination-bar"><span id="admin-request-pagination">Showing requests</span><div><button id="admin-request-previous" class="page-button" type="button" disabled>← Previous</button><button id="admin-request-next" class="page-button" type="button" disabled>Next →</button></div></div></section></main></body></html>
+<body class="admin-body">
+<a class="admin-skip-link" href="#main-content">Skip to content</a>
+<div class="dashboard-layout admin-requests-layout">
+  <aside class="admin-sidebar">
+    <a class="brand admin-sidebar-brand" href="/">
+      <span class="brand-mark">m</span>
+      <span>Mtaa<span class="brand-accent">Link</span></span>
+    </a>
+
+    <div class="sidebar-section-label">WORKSPACE</div>
+    <nav class="admin-navigation" aria-label="Admin navigation">
+      <a class="admin-nav-link" href="/admin#applications">
+        <span class="nav-icon">▤</span>
+        <span>Applications</span>
+      </a>
+      <a class="admin-nav-link" href="/admin#verification">
+        <span class="nav-icon">✓</span>
+        <span>Business verification</span>
+      </a>
+      <a class="admin-nav-link active" href="/admin/requests" aria-current="page">
+        <span class="nav-icon">⌕</span>
+        <span>Customer requests</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="admin-request-avatar">A</div>
+        <div class="sidebar-user-info">
+          <strong id="admin-request-admin-email">Administrator</strong>
+          <span>Authorized access</span>
+        </div>
+      </div>
+      <button id="admin-request-logout" class="logout-button" type="button">
+        <span aria-hidden="true">↗</span> Sign out
+      </button>
+    </div>
+  </aside>
+
+  <section class="admin-main">
+    <header class="admin-topbar">
+      <div>
+        <span class="topbar-label">MTAALINK / ADMINISTRATION</span>
+        <div class="topbar-title">Customer requests</div>
+      </div>
+      <a class="view-site-link" href="/" target="_blank" rel="noopener noreferrer">View public site ↗</a>
+    </header>
+
+    <main id="main-content" class="admin-content admin-request-page">
+      <div class="workspace-heading">
+        <div>
+          <span class="admin-eyebrow">MARKETPLACE DEMAND</span>
+          <h1>Customer service requests</h1>
+          <p>Review each request before it is shown to approved providers. Customer contact details remain private during review.</p>
+        </div>
+        <button id="admin-request-refresh" class="button refresh-button" type="button">↻ Refresh</button>
+      </div>
+
+      <section class="applications-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Request review queue</h2>
+            <p>Approve genuine requests with enough detail for providers to respond.</p>
+          </div>
+          <span id="admin-request-count" class="results-count">Loading…</span>
+        </div>
+        <div class="application-toolbar">
+          <div class="status-filters">
+            <button class="filter-button active" data-status="pending_review" aria-pressed="true" type="button">Pending review</button>
+            <button class="filter-button" data-status="approved" aria-pressed="false" type="button">Approved</button>
+            <button class="filter-button" data-status="rejected" aria-pressed="false" type="button">Rejected</button>
+            <button class="filter-button" data-status="all" aria-pressed="false" type="button">All</button>
+          </div>
+          <input id="admin-request-search" class="application-search" type="search" placeholder="Search requests…" aria-label="Search customer requests">
+        </div>
+        <p id="admin-request-message" class="dashboard-message" role="status" aria-live="polite"></p>
+        <div id="admin-request-list" class="applications-list" aria-live="polite">
+          <div class="loading-state">Loading requests…</div>
+        </div>
+        <div class="pagination-bar">
+          <span id="admin-request-pagination">Showing requests</span>
+          <div>
+            <button id="admin-request-previous" class="page-button" type="button" disabled>← Previous</button>
+            <button id="admin-request-next" class="page-button" type="button" disabled>Next →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+</div>
+</body>
+</html>
