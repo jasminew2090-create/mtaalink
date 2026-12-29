@@ -13,6 +13,8 @@ const { createServiceRequestService } = require('../src/marketplace/service-requ
 const CUSTOMER_TOKEN = 'c'.repeat(64);
 const APPROVED_PROVIDER_TOKEN = 'd'.repeat(64);
 const PENDING_PROVIDER_TOKEN = 'e'.repeat(64);
+const APPROVED_CUSTOMER_PROVIDER_TOKEN = 'f'.repeat(64);
+const PENDING_CUSTOMER_PROVIDER_TOKEN = '9'.repeat(64);
 const USER_ID = '550e8400-e29b-41d4-a716-446655440002';
 
 function createHarness(t, serviceOverride) {
@@ -30,7 +32,9 @@ function createHarness(t, serviceOverride) {
   const users = new Map([
     [CUSTOMER_TOKEN, { id: '550e8400-e29b-41d4-a716-446655440001', accountType: 'customer', providerStatus: null }],
     [APPROVED_PROVIDER_TOKEN, { id: USER_ID, accountType: 'provider', providerStatus: 'approved' }],
-    [PENDING_PROVIDER_TOKEN, { id: '550e8400-e29b-41d4-a716-446655440003', accountType: 'provider', providerStatus: 'pending' }]
+    [PENDING_PROVIDER_TOKEN, { id: '550e8400-e29b-41d4-a716-446655440003', accountType: 'provider', providerStatus: 'pending' }],
+    [APPROVED_CUSTOMER_PROVIDER_TOKEN, { id: '550e8400-e29b-41d4-a716-446655440004', accountType: 'customer', providerStatus: 'approved' }],
+    [PENDING_CUSTOMER_PROVIDER_TOKEN, { id: '550e8400-e29b-41d4-a716-446655440005', accountType: 'customer', providerStatus: 'pending' }]
   ]);
 
   const app = express();
@@ -205,4 +209,23 @@ test('provider with no approved linked business receives no leads', async () => 
   const service = createServiceRequestService({ getPool: () => fakePool });
   const result = await service.listProviderLeads(USER_ID);
   assert.deepEqual(result, { provider: null, leads: [] });
+});
+
+
+test('approved customer account can also access the provider lead inbox', async t => {
+  const { request, calls } = await createHarness(t);
+  const response = await request('/provider/leads', APPROVED_CUSTOMER_PROVIDER_TOKEN);
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.provider.businessName, 'Cleaning Nairobi');
+  assert.deepEqual(calls, ['550e8400-e29b-41d4-a716-446655440004']);
+});
+
+test('customer with a pending provider application cannot access the lead inbox', async t => {
+  const { request, calls } = await createHarness(t);
+  const response = await request('/provider/leads', PENDING_CUSTOMER_PROVIDER_TOKEN);
+
+  assert.equal(response.status, 403);
+  assert.equal(calls.length, 0);
 });

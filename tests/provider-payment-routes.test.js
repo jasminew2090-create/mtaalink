@@ -12,10 +12,12 @@ const moduleUnderTest = require('../src/routes/provider-payments');
 const PROVIDER = 'a'.repeat(64);
 const CUSTOMER = 'b'.repeat(64);
 const PENDING_PROVIDER = 'c'.repeat(64);
+const CUSTOMER_PROVIDER = 'f'.repeat(64);
 const users = new Map([
   [PROVIDER, { id: '550e8400-e29b-41d4-a716-446655440001', accountType: 'provider', providerStatus: 'approved' }],
   [CUSTOMER, { id: '550e8400-e29b-41d4-a716-446655440002', accountType: 'customer' }],
-  [PENDING_PROVIDER, { id: '550e8400-e29b-41d4-a716-446655440003', accountType: 'provider', providerStatus: 'pending' }]
+  [PENDING_PROVIDER, { id: '550e8400-e29b-41d4-a716-446655440003', accountType: 'provider', providerStatus: 'pending' }],
+  [CUSTOMER_PROVIDER, { id: '550e8400-e29b-41d4-a716-446655440004', accountType: 'customer', providerStatus: 'approved' }]
 ]);
 
 async function harness(t) {
@@ -108,4 +110,14 @@ test('customer contact endpoint requires an unlock and provider authentication',
   const response = await request(`/provider/leads/${id}/contact`, { token: PROVIDER });
   assert.equal(response.status, 200);
   assert.equal(calls[0][0], 'contact');
+});
+
+
+test('approved customer account can access its provider wallet', async t => {
+  const { request, calls } = await harness(t);
+  const response = await request('/provider/wallet', { token: CUSTOMER_PROVIDER });
+
+  assert.equal(response.status, 200);
+  assert.equal(calls[0][0], 'wallet');
+  assert.equal(calls[0][1], '550e8400-e29b-41d4-a716-446655440004');
 });

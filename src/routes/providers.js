@@ -3,9 +3,15 @@
 const express = require('express');
 const { z } = require('zod');
 const { rateLimit } = require('express-rate-limit');
-const { submitApplication, listApprovedProviders } = require('../db/store');
+const {
+  submitApplication: defaultSubmitApplication,
+  listApprovedProviders: defaultListApprovedProviders
+} = require('../db/store');
+const authRoutes = require('./auth');
+const defaultAuthService = require('../security/marketplace-auth');
+const { hasValidOrigin, preventCaching } = require('../security/http');
 
-const router = express.Router();
+
 
 const categories = [
   'home-services',
@@ -28,13 +34,19 @@ const applicationSchema = z.object({
   website: z.union([z.string().trim().url().max(300), z.literal('')]).optional()
 }).strict();
 
-const applicationLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: { error: 'Too many applications. Please try again later.' }
-});
+function createProviderRouter({
+  authService = defaultAuthService,
+  saveApplication = defaultSubmitApplication,
+  getApprovedProviders = defaultListApprovedProviders
+} = {}) {
+  const router = express.Router();
+  const applicationLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Too many applications. Please try again later.' }
+  });
 
 router.get('/providers/categories', (req, res) => {
   res.json({ categories });
@@ -60,7 +72,7 @@ router.get('/providers', async (req, res, next) => {
     const { q, category = '', location, page } = parsed.data;
     const limit = 12;
 
-    const result = await listApprovedProviders({
+    const result = await getApprovedProviders({
       query: q,
       category,
       location,
@@ -85,25 +97,47 @@ router.get('/providers', async (req, res, next) => {
 });
 
 router.post('/provider-applications', applicationLimiter, async (req, res, next) => {
-  const parsed = applicationSchema.safeParse(req.body);
-
-  if (!parsed.success) {
-    return res.status(400).json({
-      error: 'Please check the application details.',
-      fields: parsed.error.issues.map(issue => ({
-        field: issue.path.join('.'),
-        message: issue.message
-      }))
-    });
-  }
-
   try {
+    const token = authRoutes.getUserToken(req);
+    let user = null;
+
+    if (token) {
+      if (!hasValidOrigin(req)) {
+        return res.status(403).json({
+          error: 'Invalid request origin.'
+        });
+      }
+
+      preventCaching(res);
+      user = await authService.findSession(token);
+
+      if (!user) {
+        return res.status(401).json({
+          error: 'Your session has expired. Please sign in again.'
+        });
+      }
+    }
+
+    const parsed = applicationSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'Please check the application details.',
+        fields: parsed.error.issues.map(issue => ({
+          field: issue.path.join('.'),
+          message: issue.message
+        }))
+      });
+    }
+
     const application = {
       ...parsed.data,
       website: parsed.data.website || ''
     };
 
-    const result = await submitApplication(application);
+    const result = user
+      ? await authService.applyProviderApplication({ user, application })
+      : await saveApplication(application);
 
     return res.status(201).json({
       message: 'Your application has been received and is awaiting review.',
@@ -117,4 +151,9 @@ router.post('/provider-applications', applicationLimiter, async (req, res, next)
   }
 });
 
+  return router;
+}
+
+const router = createProviderRouter();
+router.createProviderRouter = createProviderRouter;
 module.exports = router;

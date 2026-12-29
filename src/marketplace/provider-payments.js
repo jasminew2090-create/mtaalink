@@ -89,7 +89,7 @@ function createProviderPaymentsService({ getPool = () => require('../db/pool'), 
       `SELECT u.id, u.email
        FROM marketplace_users u
        INNER JOIN provider_applications pa ON pa.account_user_id = u.id AND pa.status = 'approved'
-       WHERE u.id = $1 AND u.account_type = 'provider' AND u.is_active = TRUE
+       WHERE u.id = $1 AND u.is_active = TRUE
        ORDER BY pa.created_at DESC LIMIT 1`,
       [providerUserId]
     );

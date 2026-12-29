@@ -124,6 +124,78 @@ function createMarketplaceAuthService({
     }
   }
 
+  async function applyProviderApplication({ user, application }) {
+    if (!user || !user.id || !user.email || !user.displayName) {
+      throw new Error('A valid signed-in account is required.');
+    }
+
+    const applicationId = crypto.randomUUID();
+    const normalizedEmail = user.email.trim().toLowerCase();
+    const client = await getPool().connect();
+
+    try {
+      await client.query('BEGIN');
+
+      const existing = await client.query(
+        `SELECT id, status FROM provider_applications
+         WHERE account_user_id = $1
+           AND status IN ('pending', 'approved')
+         ORDER BY created_at DESC, id DESC
+         LIMIT 1 FOR UPDATE`,
+        [user.id]
+      );
+
+      if (existing.rowCount) {
+        throw duplicateError(
+          'DUPLICATE_APPLICATION',
+          'Your account already has an active provider application.'
+        );
+      }
+
+      const result = await client.query(
+        `INSERT INTO provider_applications
+           (id, business_name, contact_name, email, phone, country,
+            city, category, description, website, account_user_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+         RETURNING id, status, created_at`,
+        [
+          applicationId,
+          application.businessName,
+          user.displayName,
+          normalizedEmail,
+          application.phone,
+          application.country,
+          application.city,
+          application.category,
+          application.description,
+          application.website || '',
+          user.id
+        ]
+      );
+
+      await client.query('COMMIT');
+      const record = result.rows[0];
+
+      return {
+        id: record.id,
+        status: record.status,
+        createdAt: record.created_at
+      };
+    } catch (error) {
+      try { await client.query('ROLLBACK'); } catch {}
+
+      if (error.code === '23505') {
+        throw duplicateError(
+          'DUPLICATE_APPLICATION',
+          'An active provider application already exists for this email or account.'
+        );
+      }
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async function createSession(userId) {
     const token = crypto.randomBytes(32).toString('hex');
     const result = await query(
@@ -236,6 +308,7 @@ function createMarketplaceAuthService({
   return {
     registerCustomer,
     registerProvider,
+    applyProviderApplication,
     authenticate,
     findSession,
     revokeSession
@@ -249,6 +322,7 @@ module.exports = {
   hashToken,
   registerCustomer: defaultService.registerCustomer,
   registerProvider: defaultService.registerProvider,
+  applyProviderApplication: defaultService.applyProviderApplication,
   authenticate: defaultService.authenticate,
   findSession: defaultService.findSession,
   revokeSession: defaultService.revokeSession

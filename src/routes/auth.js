@@ -202,4 +202,5 @@ function createAuthRouter({ authService = defaultAuthService } = {}) {
 const router = createAuthRouter();
 router.createAuthRouter = createAuthRouter;
 router.SESSION_COOKIE = SESSION_COOKIE;
+router.getUserToken = getUserToken;
 module.exports = router;

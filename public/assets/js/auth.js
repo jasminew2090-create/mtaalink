@@ -98,18 +98,24 @@
       const user = data.user;
       document.getElementById('account-title').textContent = `Welcome, ${user.displayName}`;
       document.getElementById('account-email').textContent = user.email;
-      document.getElementById('account-type').textContent =
-        user.accountType === 'provider' ? 'Business provider' : 'Customer';
+      const isCustomer = user.accountType === 'customer';
+      const status = user.providerStatus || null;
+      const hasProviderApplication = Boolean(status);
 
-      if (user.accountType === 'provider') {
+      document.getElementById('account-type').textContent = isCustomer
+        ? (status === 'approved' ? 'Customer and approved provider'
+          : status ? 'Customer · provider applicant' : 'Customer')
+        : 'Business provider';
+
+      if (hasProviderApplication || !isCustomer) {
         document.getElementById('provider-status-row').hidden = false;
-        const status = user.providerStatus || 'No application';
         document.getElementById('provider-status').textContent =
-          status.replaceAll('_', ' ');
+          (status || 'No application').replaceAll('_', ' ');
+
         document.getElementById('account-message').textContent = ({
-          pending: 'Your business application is awaiting administrator review. You can sign in here to check its status.',
-          approved: 'Your business application is approved. Business verification is a separate review process.',
-          rejected: 'Your business application was not approved. Please contact MtaaLink support for next steps.'
+          pending: 'Your business application is awaiting administrator review. You can continue using your customer account while we review it.',
+          approved: 'Your business application is approved. You can now use provider features and continue using customer features. Business verification is a separate review process.',
+          rejected: 'Your business application was not approved. You may submit a new application after addressing the review feedback.'
         }[status] || 'Your provider account is ready.');
 
         if (user.providerVerificationStatus) {
@@ -117,13 +123,16 @@
           document.getElementById('verification-status').textContent =
             user.providerVerificationStatus.replaceAll('_', ' ');
         }
-        if (status === 'approved') {
-          const leadsLink = document.getElementById('provider-leads-link');
-          if (leadsLink) leadsLink.hidden = false;
-        }
       } else {
         document.getElementById('account-message').textContent =
           'Your customer account is ready. Explore local services and businesses on MtaaLink.';
+      }
+
+      if (status === 'approved') {
+        document.getElementById('provider-leads-link').hidden = false;
+      }
+
+      if (status === 'rejected' || (isCustomer && !status)) {
         document.getElementById('provider-apply-link').hidden = false;
       }
     } catch (error) {
