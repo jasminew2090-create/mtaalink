@@ -62,9 +62,6 @@ function createServiceRequestRouter({ findSession = defaultAuth.findSession, ser
   });
 
   function requireApprovedProvider(req, res, next) {
-    if (req.user.accountType !== 'provider') {
-      return res.status(403).json({ error: 'Only provider accounts can access the lead inbox.' });
-    }
     if (req.user.providerStatus !== 'approved') {
       return res.status(403).json({ error: 'An approved business application is required to access matching leads.' });
     }

@@ -11,6 +11,7 @@ const routeModule = require('../src/routes/service-requests');
 
 const CUSTOMER_TOKEN = 'a'.repeat(64);
 const PROVIDER_TOKEN = 'b'.repeat(64);
+const DUAL_ROLE_TOKEN = 'f'.repeat(64);
 
 function makeService() {
   const calls = [];
@@ -48,6 +49,13 @@ async function createHarness(t) {
       displayName: 'Test Provider',
       email: 'provider@example.test',
       accountType: 'provider'
+    }],
+    [DUAL_ROLE_TOKEN, {
+      id: '550e8400-e29b-41d4-a716-446655440004',
+      displayName: 'Customer Provider',
+      email: 'dual@example.test',
+      accountType: 'customer',
+      providerStatus: 'approved'
     }]
   ]);
 
@@ -152,4 +160,19 @@ test('customer can view their own request list', async t => {
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).requests, []);
   assert.equal(service.calls[0].userId, '550e8400-e29b-41d4-a716-446655440001');
+});
+
+
+test('approved dual-role account can still submit customer service requests', async t => {
+  const { request, service } = await createHarness(t);
+  const response = await request('/service-requests', {
+    method: 'POST',
+    token: DUAL_ROLE_TOKEN,
+    body: validRequest
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal(service.calls.length, 1);
+  assert.equal(service.calls[0].input.user.accountType, 'customer');
+  assert.equal(service.calls[0].input.user.providerStatus, 'approved');
 });

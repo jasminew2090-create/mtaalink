@@ -406,3 +406,45 @@ test('failed webhook recovery resets queue state and writes an admin audit recor
     'RELEASE'
   ]);
 });
+
+
+test('approved customer-linked provider can load a wallet', async () => {
+  const queries = [];
+  const userId = '550e8400-e29b-41d4-a716-446655440004';
+
+  const pool = {
+    async query(sql, values = []) {
+      queries.push({ sql, values });
+
+      if (sql.includes('SELECT u.id, u.email')) {
+        return {
+          rowCount: 1,
+          rows: [{ id: userId, email: 'customer@example.test' }]
+        };
+      }
+
+      if (sql.includes('SELECT credits, status, hold_reason')) {
+        return {
+          rowCount: 1,
+          rows: [{ credits: 0, status: 'active', hold_reason: null }]
+        };
+      }
+
+      return { rowCount: 0, rows: [] };
+    }
+  };
+
+  const service = createProviderPaymentsService({ getPool: () => pool });
+  const wallet = await service.getWallet(userId);
+
+  assert.equal(wallet.provider.email, 'customer@example.test');
+
+  const eligibilityQuery = queries.find(query =>
+    query.sql.includes('SELECT u.id, u.email')
+  );
+
+  assert.ok(eligibilityQuery);
+  assert.match(eligibilityQuery.sql, /pa\.account_user_id = u\.id/);
+  assert.match(eligibilityQuery.sql, /pa\.status = 'approved'/);
+  assert.doesNotMatch(eligibilityQuery.sql, /account_type\s*=\s*'provider'/);
+});

@@ -198,7 +198,7 @@
   async function initialize() {
     try {
       const identity = await api('/api/auth/me');
-      if (identity.user.accountType !== 'provider' || identity.user.providerStatus !== 'approved') {
+      if (identity.user.providerStatus !== 'approved') {
         message.textContent = 'The matching lead inbox is available to providers with an approved business application.';
         business.textContent = 'Your account does not currently have an approved provider application.';
         return;

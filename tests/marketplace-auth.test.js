@@ -216,3 +216,66 @@ test('provider registration uses one transaction and rolls back on application f
   assert.ok(!statements.includes('ROLLBACK'));
   assert.equal(statements.at(-1), 'RELEASE');
 });
+
+
+test('existing customer provider application uses the same account identity', async () => {
+  const statements = [];
+  let applicationValues;
+
+  const client = {
+    async query(sql, params = []) {
+      statements.push(sql.trim().toUpperCase());
+
+      if (sql.includes('SELECT id, status FROM provider_applications')) {
+        return { rows: [], rowCount: 0 };
+      }
+
+      if (sql.includes('INSERT INTO provider_applications')) {
+        applicationValues = params;
+        return {
+          rows: [{ id: params[0], status: 'pending', created_at: new Date() }],
+          rowCount: 1
+        };
+      }
+
+      return { rows: [], rowCount: 1 };
+    },
+    release() {
+      statements.push('RELEASE');
+    }
+  };
+
+  const service = createMarketplaceAuthService({
+    getPool: () => ({ connect: async () => client })
+  });
+
+  const existingCustomer = {
+    id: USER.id,
+    displayName: USER.displayName,
+    email: USER.email,
+    accountType: 'customer'
+  };
+
+  const result = await service.applyProviderApplication({
+    user: existingCustomer,
+    application: {
+      businessName: 'Reliable Repairs',
+      contactName: 'Untrusted Form Name',
+      email: 'different@example.test',
+      phone: '+254700000000',
+      country: 'Kenya',
+      city: 'Nairobi',
+      category: 'home-services',
+      description: 'We provide reliable household repair and maintenance services.',
+      website: ''
+    }
+  });
+
+  assert.equal(result.status, 'pending');
+  assert.equal(applicationValues[2], USER.displayName);
+  assert.equal(applicationValues[3], USER.email);
+  assert.equal(applicationValues[10], USER.id);
+  assert.ok(statements.includes('BEGIN'));
+  assert.ok(statements.includes('COMMIT'));
+  assert.equal(statements.at(-1), 'RELEASE');
+});

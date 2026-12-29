@@ -35,7 +35,7 @@ function createProviderPaymentsRouter({ findSession = defaultAuth.findSession, p
   }
 
   function requireApprovedProvider(req, res, next) {
-    if (req.user.accountType !== 'provider' || req.user.providerStatus !== 'approved') {
+    if (req.user.providerStatus !== 'approved') {
       return res.status(403).json({ error: 'An approved provider account is required.' });
     }
     return next();
