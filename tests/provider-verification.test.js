@@ -211,7 +211,7 @@ test('failed provider history write rolls back evidence submission', async t => 
 });
 
 test('verification migration preserves exactly one attributable actor and adds provider submission events', () => {
-  const migration = fs.readFileSync(path.join(__dirname, '../src/db/migrations/007_provider_verification_submissions.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(__dirname, '../src/db/migrations/009_provider_verification_submissions.sql'), 'utf8');
   assert.match(migration, /submitted_by_user_id UUID REFERENCES marketplace_users\(id\)/);
   assert.match(migration, /ALTER COLUMN recorded_by DROP NOT NULL/);
   assert.match(migration, /marketplace_user_id UUID REFERENCES marketplace_users\(id\)/);
