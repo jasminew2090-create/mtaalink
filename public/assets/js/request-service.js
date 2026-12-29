@@ -29,7 +29,7 @@
   async function initialize(){
     try{
       const data=await api('/api/auth/me');
-      if(data.user.accountType!=='customer'){show(authMessage,'Service requests are submitted from customer accounts. Sign in with a customer account to continue.','error');return;}
+      // Customer and provider accounts can both submit service requests.
       authMessage.hidden=true;form.hidden=false;await loadRequests();
     }catch(error){
       if(error.status===401){show(authMessage,'Please sign in to submit a service request. Submitting a request is free.');const link=make('a','button button-dark','Sign in to MtaaLink');link.href='/login';authMessage.append(document.createTextNode(' '),link);}

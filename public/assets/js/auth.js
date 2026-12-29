@@ -102,10 +102,22 @@
       const status = user.providerStatus || null;
       const hasProviderApplication = Boolean(status);
 
+      const providerWorkspaceStatus = document.getElementById('provider-workspace-status');
+      if (providerWorkspaceStatus) {
+        const providerWorkspaceMessages = {
+          pending: 'Your business application is awaiting administrator review.',
+          approved: 'Your provider application is approved. You can now browse matching leads. Business verification is a separate review process.',
+          rejected: 'Your business application was not approved. Review the feedback and resubmit your application after addressing it.'
+        };
+        providerWorkspaceStatus.textContent = status
+          ? (providerWorkspaceMessages[status] || ('Your provider application status is ' + status.replaceAll('_', ' ') + '. Contact MtaaLink support if you need help.'))
+          : 'You have not submitted a provider application. Apply using this same account. Administrator approval is required before you can access matching leads.';
+      }
+
       document.getElementById('account-type').textContent = isCustomer
         ? (status === 'approved' ? 'Customer and approved provider'
           : status ? 'Customer · provider applicant' : 'Customer')
-        : 'Business provider';
+        : 'Customer and business provider';
 
       if (hasProviderApplication || !isCustomer) {
         document.getElementById('provider-status-row').hidden = false;
@@ -113,10 +125,10 @@
           (status || 'No application').replaceAll('_', ' ');
 
         document.getElementById('account-message').textContent = ({
-          pending: 'Your business application is awaiting administrator review. You can continue using your customer account while we review it.',
-          approved: 'Your business application is approved. You can now use provider features and continue using customer features. Business verification is a separate review process.',
-          rejected: 'Your business application was not approved. You may submit a new application after addressing the review feedback.'
-        }[status] || 'Your provider account is ready.');
+          pending: 'You can continue using customer features while we review your application.',
+          approved: 'You can continue using customer features from the workspace above.',
+          rejected: 'You can continue using customer features while you address the review feedback.'
+        }[status] || (status ? 'You can continue using customer features from the workspace above.' : 'You can use customer features without applying as a provider.'));
 
         if (user.providerVerificationStatus) {
           document.getElementById('verification-status-row').hidden = false;
@@ -125,14 +137,14 @@
         }
       } else {
         document.getElementById('account-message').textContent =
-          'Your MtaaLink account is ready. Find local services, or add your business using this same account.';
+          'You can use customer features without applying as a provider.';
       }
 
       if (status === 'approved') {
         document.getElementById('provider-leads-link').hidden = false;
       }
 
-      if (status === 'rejected' || (isCustomer && !status)) {
+      if (status === 'rejected' || !status) {
         const providerApplyLink = document.getElementById('provider-apply-link');
         providerApplyLink.hidden = false;
         providerApplyLink.textContent = status === 'rejected'
