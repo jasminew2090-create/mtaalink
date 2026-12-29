@@ -1,4 +1,6 @@
 [hidden]{display:none!important}
+.admin-skip-link{position:absolute;z-index:200;top:-100px;left:14px;padding:11px 15px;color:#fff;background:var(--navy);border-radius:6px;font-size:12px;font-weight:700}
+.admin-skip-link:focus{top:12px}
 .admin-body{min-height:100vh;background:#f5f7f6;color:var(--navy)}
 .admin-body button,.admin-body input,.admin-body textarea{font-family:'DM Sans',sans-serif}
 .admin-body button:focus-visible,.admin-body a:focus-visible,.admin-body input:focus-visible,.admin-body textarea:focus-visible{outline:3px solid rgba(18,169,149,.35);outline-offset:3px}
@@ -153,7 +155,10 @@
  .dashboard-layout{grid-template-columns:1fr}
  .admin-sidebar{position:relative;width:100%;height:auto;min-height:0;padding:15px 5%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
  .admin-sidebar-brand{padding:0;font-size:20px}
- .sidebar-section-label,.admin-navigation{display:none}
+ .sidebar-section-label{display:none}
+ .admin-navigation{grid-column:1/-1;display:flex;align-items:center;gap:7px;width:100%;padding:3px 0 2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+ .admin-nav-link{min-height:40px;padding:0 10px;gap:8px;flex:0 0 auto;font-size:10px;white-space:nowrap}
+ .nav-icon{font-size:16px}
  .sidebar-bottom{margin:0;padding:0;display:flex;align-items:center;gap:13px;border:0}
  .sidebar-user{display:none}
  .logout-button{width:auto;min-height:35px;margin:0;padding:0 10px}

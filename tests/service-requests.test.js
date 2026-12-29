@@ -97,20 +97,23 @@ const validRequest = {
   contactSharingConsent: true
 };
 
-test('service request submission requires a signed-in customer', async t => {
+test('service request submission requires a signed-in account', async t => {
   const { request, service } = await createHarness(t);
   const response = await request('/service-requests', { method: 'POST', body: validRequest });
   assert.equal(response.status, 401);
   assert.equal(service.calls.length, 0);
 });
 
-test('provider accounts cannot submit customer service requests', async t => {
+test('provider accounts can submit customer service requests using the same account', async t => {
   const { request, service } = await createHarness(t);
   const response = await request('/service-requests', {
     method: 'POST', token: PROVIDER_TOKEN, body: validRequest
   });
-  assert.equal(response.status, 403);
-  assert.equal(service.calls.length, 0);
+  const body = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(body.request.status, 'pending_review');
+  assert.equal(service.calls.length, 1);
+  assert.equal(service.calls[0].input.user.accountType, 'provider');
 });
 
 test('customer request is created in pending review status', async t => {
@@ -160,6 +163,14 @@ test('customer can view their own request list', async t => {
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).requests, []);
   assert.equal(service.calls[0].userId, '550e8400-e29b-41d4-a716-446655440001');
+});
+
+test('provider accounts can view their own customer request list', async t => {
+  const { request, service } = await createHarness(t);
+  const response = await request('/service-requests', { token: PROVIDER_TOKEN });
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).requests, []);
+  assert.equal(service.calls[0].userId, '550e8400-e29b-41d4-a716-446655440002');
 });
 
 

@@ -125,7 +125,7 @@
         }
       } else {
         document.getElementById('account-message').textContent =
-          'Your customer account is ready. Explore local services and businesses on MtaaLink.';
+          'Your MtaaLink account is ready. Find local services, or add your business using this same account.';
       }
 
       if (status === 'approved') {
@@ -133,7 +133,11 @@
       }
 
       if (status === 'rejected' || (isCustomer && !status)) {
-        document.getElementById('provider-apply-link').hidden = false;
+        const providerApplyLink = document.getElementById('provider-apply-link');
+        providerApplyLink.hidden = false;
+        providerApplyLink.textContent = status === 'rejected'
+          ? 'Review and resubmit application'
+          : 'Add your business';
       }
     } catch (error) {
       if (error.message === 'Authentication required.') {

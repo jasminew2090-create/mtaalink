@@ -345,7 +345,7 @@
 
   /* Business verification workspace */
 
-  function switchWorkspace(name) {
+  function switchWorkspace(name, loadData = true) {
     const applications = $('#applications');
     const verification = $('#verification');
 
@@ -359,10 +359,19 @@
       );
     });
 
-    if (name === 'verification') {
+    if (name === 'verification' && loadData) {
       loadVerificationStats();
       loadVerificationApplications();
     }
+  }
+
+  function restoreInitialWorkspace() {
+    const initialWorkspace = window.location.hash === '#verification'
+      ? 'verification'
+      : 'applications';
+
+    switchWorkspace(initialWorkspace, false);
+    return initialWorkspace;
   }
 
   async function loadVerificationStats() {
@@ -1101,7 +1110,11 @@
 
       loginForm.reset();
       showDashboard(data.admin);
+      const initialWorkspace = restoreInitialWorkspace();
       await refreshAll();
+      if (initialWorkspace === 'verification') {
+        await loadVerificationApplications();
+      }
     } catch (error) {
       loginMessage.textContent = error.message;
     } finally {
@@ -1237,7 +1250,11 @@
     try {
       const data = await api('/me');
       showDashboard(data.admin);
+      const initialWorkspace = restoreInitialWorkspace();
       await refreshAll();
+      if (initialWorkspace === 'verification') {
+        await loadVerificationApplications();
+      }
     } catch (error) {
       if (error.status === 401) {
         showLogin();

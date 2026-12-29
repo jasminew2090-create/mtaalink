@@ -47,16 +47,12 @@ function createServiceRequestRouter({ findSession = defaultAuth.findSession, ser
       return next();
     } catch (error) { return next(error); }
   }
-  function requireCustomer(req, res, next) {
-    if (req.user.accountType !== 'customer') return res.status(403).json({ error: 'Only customer accounts can submit service requests.' });
-    return next();
-  }
   function requireOrigin(req, res, next) {
     if (!hasValidOrigin(req)) return res.status(403).json({ error: 'Request origin not allowed.' });
     return next();
   }
 
-  router.get('/service-requests', requireUser, requireCustomer, async (req, res, next) => {
+  router.get('/service-requests', requireUser, async (req, res, next) => {
     try { return res.status(200).json({ requests: await service.listCustomerRequests(req.user.id) }); }
     catch (error) { return next(error); }
   });
@@ -80,7 +76,7 @@ function createServiceRequestRouter({ findSession = defaultAuth.findSession, ser
     }
   });
 
-  router.post('/service-requests', limiter, requireUser, requireCustomer, requireOrigin, async (req, res, next) => {
+  router.post('/service-requests', limiter, requireUser, requireOrigin, async (req, res, next) => {
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Check the service details, contact number and location.' });
     try {
