@@ -68,6 +68,14 @@ function createServiceRequestService({ getPool = () => require('../db/pool') } =
     return { requests: rows.rows, total: count.rows[0].total };
   }
 
+  async function getAdminRequest(requestId) {
+    const result = await getPool().query(
+      `SELECT id, contact_name, contact_email, contact_phone, service_title, category, description, city, country, status, review_note, created_at
+       FROM service_requests WHERE id = $1 LIMIT 1`, [requestId]
+    );
+    return result.rows[0] || null;
+  }
+
   async function reviewRequest({ requestId, adminId, status, note = '' }) {
     const client = await getPool().connect();
     try {
@@ -118,7 +126,7 @@ function createServiceRequestService({ getPool = () => require('../db/pool') } =
   async function listProviderLeads(providerUserId) {
     const pool = getPool();
     const providerResult = await pool.query(
-      `SELECT business_name AS "businessName", city, country, category
+      `SELECT business_name AS "businessName", service_name AS "serviceName", city, country, category
        FROM provider_applications
        WHERE account_user_id = $1 AND status = 'approved'
        ORDER BY created_at DESC, id DESC
@@ -148,7 +156,7 @@ function createServiceRequestService({ getPool = () => require('../db/pool') } =
        WHERE sr.status = 'approved'
          AND sr.expires_at > NOW()
          AND sr.contact_sharing_consent = TRUE
-         AND sr.category = $2
+         AND LOWER(sr.category) = LOWER($2)
          AND LOWER(sr.city) = LOWER($3)
          AND LOWER(sr.country) = LOWER($4)
        ORDER BY sr.created_at DESC, sr.id DESC
@@ -182,7 +190,7 @@ function createServiceRequestService({ getPool = () => require('../db/pool') } =
         `SELECT id FROM service_requests
          WHERE id = $1 AND status = 'approved' AND expires_at > NOW()
            AND contact_sharing_consent = TRUE
-           AND category = $2 AND LOWER(city) = LOWER($3) AND LOWER(country) = LOWER($4)
+           AND LOWER(category) = LOWER($2) AND LOWER(city) = LOWER($3) AND LOWER(country) = LOWER($4)
          FOR SHARE`, [requestId, provider.category, provider.city, provider.country]
       );
       if (!leadResult.rowCount) {
@@ -255,7 +263,7 @@ function createServiceRequestService({ getPool = () => require('../db/pool') } =
     return result.rows[0];
   }
 
-  return { createRequest, listCustomerRequests, listAdminRequests, reviewRequest, listProviderLeads, unlockProviderLead, getUnlockedLeadContact };
+  return { createRequest, listCustomerRequests, listAdminRequests, getAdminRequest, reviewRequest, listProviderLeads, unlockProviderLead, getUnlockedLeadContact };
 }
 const defaultService = createServiceRequestService();
 module.exports = {
@@ -263,6 +271,7 @@ module.exports = {
   createRequest: defaultService.createRequest,
   listCustomerRequests: defaultService.listCustomerRequests,
   listAdminRequests: defaultService.listAdminRequests,
+  getAdminRequest: defaultService.getAdminRequest,
   reviewRequest: defaultService.reviewRequest,
   listProviderLeads: defaultService.listProviderLeads,
   unlockProviderLead: defaultService.unlockProviderLead,

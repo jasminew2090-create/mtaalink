@@ -13,7 +13,7 @@ let server;
 before(async () => {
   server = spawn(process.execPath, ['server.js'], {
     cwd: root,
-    env: { ...process.env, PORT: String(port) },
+    env: { ...process.env, NODE_ENV: 'test', DATABASE_URL: '', PORT: String(port) },
     stdio: 'ignore'
   });
 
@@ -45,11 +45,12 @@ test('health endpoint returns application status', async () => {
   );
 });
 
-test('provider categories return six valid categories', async () => {
+test('provider category endpoint returns examples and states they are suggestions only', async () => {
   const response = await fetch(`${base}/api/providers/categories`);
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.categories.length, 6);
+  assert.equal(body.suggestionsOnly, true);
   assert.ok(body.categories.includes('home-services'));
 });
 
@@ -184,11 +185,11 @@ test('public provider directory endpoint returns a paginated approved listing', 
   assert.equal(typeof body.pagination.total, 'number');
 });
 
-test('public provider directory rejects invalid category filters', async () => {
-  const response = await fetch(`${base}/api/providers?category=not-a-category`);
+test('public provider directory accepts custom category filters', async () => {
+  const response = await fetch(`${base}/api/providers?category=photography`);
   const body = await response.json();
-  assert.equal(response.status, 400);
-  assert.equal(body.error, 'Invalid provider search filters.');
+  assert.equal(response.status, 200);
+  assert.ok(Array.isArray(body.providers));
 });
 
 test('public search page serves the interactive directory', async () => {

@@ -114,7 +114,7 @@ test('provider preview query matches only approved, unexpired requests for the a
   assert.match(queries[1].sql, /sr\.expires_at > NOW\(\)/);
   assert.match(queries[1].sql, /sr\.contact_sharing_consent = TRUE/);
   assert.match(queries[0].sql, /ORDER BY created_at DESC, id DESC/);
-  assert.match(queries[1].sql, /sr\.category = \$2/);
+  assert.match(queries[1].sql, /LOWER\(sr\.category\) = LOWER\(\$2\)/);
   assert.match(queries[1].sql, /LOWER\(sr\.city\) = LOWER\(\$3\)/);
   assert.match(queries[1].sql, /LOWER\(sr\.country\) = LOWER\(\$4\)/);
   assert.doesNotMatch(queries[1].sql, /INNER JOIN provider_applications/);

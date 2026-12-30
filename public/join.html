@@ -13,6 +13,8 @@
   <header class="site-header">
     <nav class="container">
       <a class="logo" href="/">MtaaLink</a>
+      <a href="/search">Discover services</a>
+      <a href="/account">My account</a>
       <a href="/">Back to home</a>
     </nav>
   </header>
@@ -44,16 +46,15 @@
         <label for="city">City or town</label>
         <input id="city" name="city" required maxlength="100">
 
-        <label for="category">Business category</label>
-        <select id="category" name="category" required>
-          <option value="">Choose a category</option>
-          <option value="home-services">Home services and repairs</option>
-          <option value="cleaning">Cleaning</option>
-          <option value="professional">Professional services</option>
-          <option value="beauty-wellness">Beauty and wellness</option>
-          <option value="transport">Transport</option>
-          <option value="local-business">Local business</option>
-        </select>
+        <label for="category">What type of service or business do you offer?</label>
+        <input id="category" name="category" type="text" list="category-suggestions" required minlength="2" maxlength="80" placeholder="For example: Photography, farming, tutoring, retail">
+        <datalist id="category-suggestions">
+          <option value="Home services"></option><option value="Cleaning"></option><option value="Professional services"></option>
+          <option value="Beauty and wellness"></option><option value="Transport"></option><option value="Local business"></option>
+        </datalist>
+
+        <label for="serviceName">What services or products should customers find you for?</label>
+        <input id="serviceName" name="serviceName" type="text" required minlength="2" maxlength="120" placeholder="For example: Portrait photography, event coverage and prints">
 
         <label for="description">Describe your services</label>
         <textarea id="description" name="description" required minlength="20" maxlength="1500" rows="5" placeholder="Tell customers what you do and the areas you serve."></textarea>
@@ -67,7 +68,7 @@
         <label for="confirmPassword">Confirm password</label>
         <input id="confirmPassword" name="confirmPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password">
 
-        <p>Your information will be used to review your application. It will not automatically make your business public or verified.</p>
+        <p>You may list any legitimate service, profession, shop, product or business type. The examples above are suggestions, not a fixed list. MtaaLink reviews every application before a listing becomes public; approval and verification are separate.</p>
         <button type="submit" id="join-submit">Submit application</button>
         <p id="join-message" role="status" aria-live="polite"></p>
       </form>

@@ -67,9 +67,9 @@ async function listApprovedProviders({ query = '', category = '', location = '',
   const place = location.toLocaleLowerCase();
   const matches = records
     .filter(record => record.status === 'approved')
-    .filter(record => !category || record.category === category)
+    .filter(record => !category || String(record.category || '').toLocaleLowerCase() === category.toLocaleLowerCase())
     .filter(record => !term || [
-      record.businessName, record.description, record.category,
+      record.businessName, record.serviceName, record.description, record.category,
       record.city, record.country
     ].some(value => String(value || '').toLocaleLowerCase().includes(term)))
     .filter(record => !place || [record.city, record.country]
@@ -80,6 +80,7 @@ async function listApprovedProviders({ query = '', category = '', location = '',
       city: record.city,
       country: record.country,
       category: record.category,
+      serviceName: record.serviceName || record.businessName,
       description: record.description,
       website: record.website || '',
       verificationStatus: record.verificationStatus || record.verification_status || 'unverified'

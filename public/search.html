@@ -13,23 +13,21 @@
   <header class="site-header">
     <a class="brand" href="/"><span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span></a>
     <nav class="directory-nav" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/request-service">Request a service</a>
       <a href="/account">My account</a>
-      <a class="button button-dark" href="/join">List your business</a>
+      <a class="button button-dark" href="/join">List a service</a>
     </nav>
   </header>
   <main class="directory-page">
     <section class="directory-hero">
       <span class="eyebrow">MTAALINK DISCOVERY</span>
-      <h1>Find trusted local services.</h1>
-      <p>Explore businesses approved to appear on MtaaLink. Verification is shown separately and only where completed.</p>
+      <h1>Find local services and businesses.</h1>
+      <p>Search any service, profession, product or business type. Only administrator-approved listings appear; verification is shown separately.</p>
       <form id="results-search" class="directory-search" role="search">
         <label><span>Service or business</span><input id="result-query" name="q" type="search" maxlength="100" placeholder="e.g. plumber, cleaning, salon"></label>
-        <label><span>Category</span><select id="result-category" name="category">
-          <option value="">All categories</option><option value="home-services">Home services</option>
-          <option value="cleaning">Cleaning</option><option value="professional">Professional services</option>
-          <option value="beauty-wellness">Beauty &amp; wellness</option><option value="transport">Transport</option>
-          <option value="local-business">Local businesses</option>
-        </select></label>
+        <label><span>Business type or category</span><input id="result-category" name="category" type="search" maxlength="80" list="directory-category-suggestions" placeholder="Any type, e.g. photographer"></label>
+        <datalist id="directory-category-suggestions"><option value="Home services"></option><option value="Cleaning"></option><option value="Professional services"></option><option value="Beauty and wellness"></option><option value="Transport"></option><option value="Local business"></option></datalist>
         <label><span>Location</span><input id="result-location" name="location" type="search" maxlength="100" placeholder="City or neighbourhood"></label>
         <button class="button search-button" type="submit">Search <span aria-hidden="true">→</span></button>
       </form>

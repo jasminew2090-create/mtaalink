@@ -156,7 +156,7 @@
   async function loadLeads() {
     const data = await api('/api/provider/leads');
     if (!data.provider) throw new Error('We could not confirm your approved business profile.');
-    business.textContent = `${data.provider.businessName} · ${data.provider.city}, ${data.provider.country}`;
+    business.textContent = `${data.provider.businessName}${data.provider.serviceName ? ` · ${data.provider.serviceName}` : ""} · ${data.provider.city}, ${data.provider.country}`;
     const leads = Array.isArray(data.leads) ? data.leads : [];
     count.textContent = `${leads.length} ${leads.length === 1 ? 'match' : 'matches'}`;
     list.replaceChildren(...leads.map(renderLead));

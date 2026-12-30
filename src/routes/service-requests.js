@@ -12,7 +12,7 @@ const CONTACT_SHARING_CONSENT_TEXT = 'I agree that, after MtaaLink reviews my re
 const requestSchema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9\s().-]{7,25}$/),
   serviceTitle: z.string().trim().min(5).max(120),
-  category: z.enum(categories),
+  category: z.string().trim().min(2).max(80),
   description: z.string().trim().min(30).max(1500),
   city: z.string().trim().min(2).max(100),
   country: z.string().trim().min(2).max(80),

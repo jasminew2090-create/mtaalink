@@ -43,7 +43,8 @@ const applicationSchema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9\s().-]{7,25}$/),
   country: z.string().trim().min(2).max(80),
   city: z.string().trim().min(2).max(100),
-  category: z.enum(categories),
+  serviceName: z.string().trim().min(2).max(120).optional().default(''),
+  category: z.string().trim().min(2).max(80),
   description: z.string().trim().min(20).max(1500),
   website: z.union([z.string().trim().url().max(300), z.literal('')]).optional()
 }).strict();
@@ -71,13 +72,13 @@ function createProviderRouter({
   });
 
 router.get('/providers/categories', (req, res) => {
-  res.json({ categories });
+  res.json({ categories, suggestionsOnly: true });
 });
 
 router.get('/providers', async (req, res, next) => {
   const schema = z.object({
     q: z.string().trim().max(100).optional().default(''),
-    category: z.enum(categories).optional(),
+    category: z.string().trim().min(2).max(80).optional(),
     location: z.string().trim().max(100).optional().default(''),
     page: z.coerce.number().int().min(1).max(1000).optional().default(1)
   }).strict();
@@ -154,6 +155,7 @@ router.post('/provider-applications', applicationLimiter, async (req, res, next)
 
     const application = {
       ...parsed.data,
+      serviceName: parsed.data.serviceName || parsed.data.businessName,
       website: parsed.data.website || ''
     };
 
