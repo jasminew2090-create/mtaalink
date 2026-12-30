@@ -147,14 +147,22 @@ test('service request rejects missing or false contact-sharing consent', async t
   }
 });
 
-test('service request rejects invalid category and contact details', async t => {
+test('service request rejects invalid contact details even with a custom category', async t => {
   const { request, service } = await createHarness(t);
   const response = await request('/service-requests', {
     method: 'POST', token: CUSTOMER_TOKEN,
-    body: { ...validRequest, category: 'other', phone: 'not-a-phone' }
+    body: { ...validRequest, category: 'Photography and events', phone: 'not-a-phone' }
   });
   assert.equal(response.status, 400);
   assert.equal(service.calls.length, 0);
+});
+
+test('customers can request any valid custom service category', async t => {
+  const { request, service } = await createHarness(t);
+  const custom = { ...validRequest, category: 'Photography and event coverage' };
+  const response = await request('/service-requests', { method: 'POST', token: CUSTOMER_TOKEN, body: custom });
+  assert.equal(response.status, 201);
+  assert.equal(service.calls[0].input.category, custom.category);
 });
 
 test('customer can view their own request list', async t => {

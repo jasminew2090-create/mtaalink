@@ -15,6 +15,7 @@ const publicRow = {
   city: 'Nairobi',
   country: 'Kenya',
   category: 'home-services',
+  serviceName: 'Plumbing installation and repairs',
   description: 'Residential and commercial plumbing services.',
   website: 'https://example.test',
   verificationStatus: 'verified'
@@ -74,6 +75,7 @@ test('PostgreSQL directory returns only approved public fields', async () => {
   const allowedFields = [
     'businessName',
     'category',
+    'serviceName',
     'city',
     'country',
     'description',

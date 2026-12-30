@@ -199,8 +199,10 @@ router.get('/applications', requireAdmin, async (req, res, next) => {
     conditions.push(
       `(business_name ILIKE $${index}
         OR contact_name ILIKE $${index}
-        OR email ILIKE $${index}
-        OR city ILIKE $${index}
+        OR email ILIKE ${index}
+        OR category ILIKE ${index}
+        OR service_name ILIKE ${index}
+        OR city ILIKE ${index}
         OR country ILIKE $${index})`
     );
   }
@@ -221,7 +223,7 @@ router.get('/applications', requireAdmin, async (req, res, next) => {
 
     const result = await pool.query(
       `SELECT id, business_name, contact_name, email, phone,
-              country, city, category, description, website,
+              country, city, category, service_name, description, website,
               status, verification_status, created_at, reviewed_at,
               review_note
        FROM provider_applications
@@ -243,6 +245,18 @@ router.get('/applications', requireAdmin, async (req, res, next) => {
   } catch (error) {
     return next(error);
   }
+});
+
+router.get('/applications/:id', requireAdmin, async (req, res, next) => {
+  if (!validVerificationId(req.params.id)) return res.status(400).json({ error: 'Invalid application ID.' });
+  try {
+    const result = await getPool().query(
+      `SELECT id, business_name, contact_name, email, phone, country, city, category, service_name, description, website, status, verification_status, created_at, reviewed_at, review_note
+       FROM provider_applications WHERE id = $1 LIMIT 1`, [req.params.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'Application not found.' });
+    return res.status(200).json({ application: result.rows[0] });
+  } catch (error) { return next(error); }
 });
 
 const reviewSchema = z.object({
@@ -536,7 +550,7 @@ router.get('/verification', requireAdmin, async (req, res, next) => {
 
     const result = await pool.query(
       `SELECT id, business_name, contact_name, email, phone,
-              country, city, category, website,
+              country, city, category, service_name, website,
               verification_status, created_at
        FROM provider_applications
        ${whereClause}
@@ -573,7 +587,7 @@ router.get(
 
       const application = await pool.query(
         `SELECT id, business_name, contact_name, email, phone,
-                country, city, category, website,
+                country, city, category, service_name, website,
                 status, verification_status
          FROM provider_applications
          WHERE id = $1 AND status = 'approved'`,
@@ -1113,6 +1127,14 @@ router.patch(
     } catch (error) { return next(error); }
   });
 
+  router.get('/service-requests/:id', requireAdmin, async (req, res, next) => {
+    if (!validVerificationId(req.params.id)) return res.status(400).json({ error: 'Invalid service-request ID.' });
+    try { const item = await serviceRequestService.getAdminRequest(req.params.id);
+      if (!item) return res.status(404).json({ error: 'Service request not found.' });
+      return res.status(200).json({ request: item });
+    } catch (error) { return next(error); }
+  });
+
   const serviceRequestDecisionSchema = z.object({
     status: z.enum(['approved','rejected']),
     note: z.string().trim().max(1000).optional().default('')
@@ -1137,6 +1159,28 @@ router.patch(
       if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
       return next(error);
     }
+  });
+
+  router.get('/notifications', requireAdmin, async (req, res, next) => {
+    try { const pool = getPool();
+      const [items, count] = await Promise.all([
+        pool.query('SELECT id, notification_type, title, message, href, read_at, created_at FROM notifications WHERE recipient_admin_id = $1 ORDER BY created_at DESC, id DESC LIMIT 30', [req.admin.id]),
+        pool.query('SELECT COUNT(*)::int AS unread FROM notifications WHERE recipient_admin_id = $1 AND read_at IS NULL', [req.admin.id])
+      ]);
+      return res.status(200).json({ notifications: items.rows, unreadCount: count.rows[0].unread });
+    } catch (error) { return next(error); }
+  });
+  router.patch('/notifications/read-all', requireAdmin, requireValidOrigin, async (req, res, next) => {
+    try { const result = await getPool().query('UPDATE notifications SET read_at = NOW(), read_by_admin_id = $1 WHERE recipient_admin_id = $1 AND read_at IS NULL', [req.admin.id]);
+      return res.status(200).json({ updated: result.rowCount });
+    } catch (error) { return next(error); }
+  });
+  router.patch('/notifications/:id/read', requireAdmin, requireValidOrigin, async (req, res, next) => {
+    if (!validVerificationId(req.params.id)) return res.status(400).json({ error: 'Invalid notification ID.' });
+    try { const result = await getPool().query('UPDATE notifications SET read_at = COALESCE(read_at, NOW()), read_by_admin_id = COALESCE(read_by_admin_id, $1) WHERE id = $2 AND recipient_admin_id = $1 RETURNING id', [req.admin.id, req.params.id]);
+      if (!result.rowCount) return res.status(404).json({ error: 'Notification not found.' });
+      return res.status(200).json({ success: true });
+    } catch (error) { return next(error); }
   });
 
   return router;

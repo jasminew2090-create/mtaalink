@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/"><span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span></a>
-    <nav class="request-nav"><a href="/search">Find a provider</a><a class="button button-dark" href="/account">My account</a></nav>
+    <nav class="request-nav"><a href="/">Home</a><a href="/search">Find services</a><a class="button button-dark" href="/account">My account</a></nav>
   </header>
   <main class="request-page">
     <section class="request-intro">
@@ -28,10 +28,9 @@
         <div class="request-form-heading"><h2>Describe your service request</h2><p>Give providers enough detail to understand the job. Do not include passwords, identity numbers or payment details.</p></div>
         <label for="service-title">What do you need done?</label>
         <input id="service-title" name="serviceTitle" minlength="5" maxlength="120" required placeholder="For example: Deep cleaning for a two-bedroom home">
-        <label for="service-category">Choose a category</label>
-        <select id="service-category" name="category" required>
-          <option value="">Select a service category</option><option value="home-services">Home services</option><option value="cleaning">Cleaning</option><option value="professional">Professional services</option><option value="beauty-wellness">Beauty &amp; wellness</option><option value="transport">Transport</option><option value="local-business">Local businesses</option>
-        </select>
+        <label for="service-category">What type of service do you need?</label>
+        <input id="service-category" name="category" type="text" list="request-category-suggestions" required minlength="2" maxlength="80" placeholder="For example: Photography, catering, repairs, tutoring">
+        <datalist id="request-category-suggestions"><option value="Home services"></option><option value="Cleaning"></option><option value="Professional services"></option><option value="Beauty and wellness"></option><option value="Transport"></option><option value="Local business"></option></datalist>
         <div class="request-grid"><div><label for="service-city">Town or city</label><input id="service-city" name="city" minlength="2" maxlength="100" required placeholder="Nairobi"></div><div><label for="service-country">Country</label><input id="service-country" name="country" minlength="2" maxlength="80" required value="Kenya"></div></div>
         <label for="service-phone">Phone number for provider contact</label>
         <input id="service-phone" name="phone" type="tel" minlength="7" maxlength="25" autocomplete="tel" required placeholder="+254 7XX XXX XXX">

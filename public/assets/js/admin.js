@@ -99,7 +99,7 @@
 
   async function refreshAll() {
     setMessage('');
-    await Promise.all([loadStats(), loadApplications(), loadVerificationStats()]);
+    await Promise.all([loadStats(), loadApplications(), loadVerificationStats(), loadNotifications()]);
   }
 
   async function loadStats() {
@@ -224,7 +224,8 @@
       application.email,
       application.phone,
       `${application.city}, ${application.country}`,
-      application.category.replaceAll('-', ' ')
+      application.category,
+      application.service_name || ''
     ].forEach(value => metadata.append(element('span', '', value || 'Not provided')));
 
     main.append(metadata);
@@ -282,7 +283,8 @@
       `Contact: ${application.contact_name}`,
       `Email: ${application.email}`,
       `Phone: ${application.phone}`,
-      `Category: ${application.category.replaceAll('-', ' ')}`,
+      `Category: ${application.category}`,
+      `Services or products: ${application.service_name || application.business_name}`,
       `Submitted: ${formatDate(application.created_at)}`,
       `Current status: ${application.status}`,
       `Business verification: ${application.verification_status || 'unverified'}`
@@ -497,7 +499,8 @@
       application.email,
       application.phone,
       `${application.city}, ${application.country}`,
-      application.category.replaceAll('-', ' ')
+      application.category,
+      application.service_name || ''
     ].forEach(value => {
       metadata.append(element('span', '', value || 'Not provided'));
     });
@@ -557,7 +560,8 @@
       `Contact: ${application.contact_name}\n` +
       `Email: ${application.email}\n` +
       `Phone: ${application.phone}\n` +
-      `Category: ${application.category.replaceAll('-', ' ')}\n` +
+      `Category: ${application.category}\n` +
+      `Services or products: ${application.service_name || application.business_name}\n` +
       `Application status: Approved\n` +
       `Verification status: ${application.verification_status}`;
 
@@ -610,7 +614,8 @@
         `Contact: ${data.application.contact_name}\n` +
         `Email: ${data.application.email}\n` +
         `Phone: ${data.application.phone}\n` +
-        `Category: ${data.application.category.replaceAll('-', ' ')}\n` +
+        `Category: ${data.application.category}\n` +
+        `Services or products: ${data.application.service_name || data.application.business_name}\n` +
         `Application status: ${data.application.status}\n` +
         `Verification status: ${status}`;
 
@@ -1109,9 +1114,11 @@
       showDashboard(data.admin);
       const initialWorkspace = restoreInitialWorkspace();
       await refreshAll();
+      await loadNotifications();
       if (initialWorkspace === 'verification') {
         await loadVerificationApplications();
       }
+      await openNotificationTarget();
     } catch (error) {
       loginMessage.textContent = error.message;
     } finally {
@@ -1242,6 +1249,51 @@
       }
     }
   });
+
+  function notificationElement(item) {
+    const link = element('a', 'notification-item', '');
+    link.href = item.href;
+    if (!item.read_at) link.classList.add('is-unread');
+    link.append(element('strong', 'notification-title', item.title), element('span', 'notification-message', item.message), element('time', 'notification-time', formatDate(item.created_at)));
+    link.addEventListener('click', async event => {
+      event.preventDefault();
+      try { await api(`/notifications/${encodeURIComponent(item.id)}/read`, { method: 'PATCH' }); } catch (error) { setMessage(error.message); return; }
+      window.location.href = link.href;
+    });
+    return link;
+  }
+
+  async function loadNotifications() {
+    const list = $('#admin-notification-list');
+    if (!list) return;
+    try {
+      const data = await api('/notifications');
+      $('#admin-notification-count').textContent = `${data.unreadCount} unread`;
+      list.replaceChildren();
+      if (!data.notifications.length) { list.append(element('p', 'notification-empty', 'No administrator actions are waiting for your attention.')); return; }
+      data.notifications.forEach(item => list.append(notificationElement(item)));
+    } catch (error) { handleRequestError(error, dashboardMessage); }
+  }
+
+  $('#admin-notification-read-all')?.addEventListener('click', async () => {
+    try { await api('/notifications/read-all', { method: 'PATCH', body: '{}' }); await loadNotifications(); }
+    catch (error) { setMessage(error.message); }
+  });
+
+  async function openNotificationTarget() {
+    const params = new URLSearchParams(window.location.search);
+    const applicationId = params.get('application');
+    const verificationId = params.get('verification');
+    try {
+      if (applicationId && /^[0-9a-f-]{36}$/i.test(applicationId)) {
+        const data = await api(`/applications/${encodeURIComponent(applicationId)}`);
+        openReview(data.application);
+      } else if (verificationId && /^[0-9a-f-]{36}$/i.test(verificationId)) {
+        const data = await api(`/applications/${encodeURIComponent(verificationId)}/verification`);
+        await openVerification(data.application);
+      }
+    } catch (error) { setMessage(error.message || 'The notification record could not be opened.'); }
+  }
 
   async function restoreSession() {
     try {

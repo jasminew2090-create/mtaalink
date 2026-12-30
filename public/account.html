@@ -8,6 +8,7 @@
   <title>Your account | MtaaLink</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/auth.css">
+  <link rel="stylesheet" href="/assets/css/notifications.css">
   <script src="/assets/js/auth.js" defer></script>
 </head>
 <body data-auth-page="account">
@@ -16,6 +17,8 @@
       <span class="brand-mark">M</span><span>Mtaa<span class="brand-accent">Link</span></span>
     </a>
     <div class="account-header-actions">
+      <a class="auth-back-link" href="/search">Discover services</a>
+      <a class="auth-back-link" href="/join">List a service</a>
       <a class="auth-back-link" href="/">Public site</a>
       <button id="logout-button" class="button button-dark" type="button">Sign out</button>
     </div>
@@ -53,6 +56,8 @@
             <div id="verification-status-row" hidden><span>Business verification</span><strong id="verification-status">—</strong></div>
           </div>
           <p id="account-message" class="account-message" role="status" aria-live="polite"></p>
+          <section class="notification-panel" aria-labelledby="provider-notifications-title"><div class="notification-panel-heading"><h3 id="provider-notifications-title">Provider updates</h3></div><div id="provider-notification-list" class="notification-list" aria-live="polite"><p>No new updates.</p></div></section>
+          <section class="notification-panel" aria-labelledby="customer-notifications-title"><div class="notification-panel-heading"><h3 id="customer-notifications-title">Customer updates</h3></div><div id="customer-notification-list" class="notification-list" aria-live="polite"><p>No new updates.</p></div></section>
           <div class="account-workspace-actions">
             <a id="provider-leads-link" class="button button-dark" href="/provider/leads" hidden>View matching leads</a>
             <a id="provider-verification-link" class="button button-outline" href="/provider/verification" hidden>Submit verification evidence</a>

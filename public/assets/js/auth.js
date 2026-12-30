@@ -92,10 +92,34 @@
     });
   }
 
+  async function loadUserNotifications() {
+    try {
+      const response = await fetch('/api/auth/notifications', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Notifications could not be loaded.');
+      for (const [scope, id] of [['customer', 'customer-notification-list'], ['provider', 'provider-notification-list']]) {
+        const container = document.getElementById(id); if (!container) continue;
+        container.replaceChildren();
+        const items = (data.notifications || []).filter(item => item.scope === scope);
+        if (!items.length) { const empty = document.createElement('p'); empty.className = 'notification-empty'; empty.textContent = scope === 'customer' ? 'No customer updates yet.' : 'No provider updates yet.'; container.append(empty); continue; }
+        items.forEach(item => {
+          const link = document.createElement('a'); link.className = 'notification-item'; link.href = item.href; if (!item.read_at) link.classList.add('is-unread');
+          const title = document.createElement('strong'); title.className = 'notification-title'; title.textContent = item.title;
+          const body = document.createElement('span'); body.className = 'notification-message'; body.textContent = item.message;
+          const date = document.createElement('time'); date.className = 'notification-time'; date.textContent = new Date(item.created_at).toLocaleString();
+          link.append(title, body, date);
+          link.addEventListener('click', async event => { event.preventDefault(); try { await fetch('/api/auth/notifications/' + encodeURIComponent(item.id) + '/read', { method: 'PATCH', credentials: 'same-origin', headers: { Accept: 'application/json' } }); } finally { window.location.href = link.href; } });
+          container.append(link);
+        });
+      }
+    } catch (error) { showMessage(accountError, error.message, true); }
+  }
+
   async function loadAccount() {
     try {
       const data = await request('/me');
       const user = data.user;
+      loadUserNotifications();
       document.getElementById('account-title').textContent = `Welcome, ${user.displayName}`;
       document.getElementById('account-email').textContent = user.email;
       const isCustomer = user.accountType === 'customer';

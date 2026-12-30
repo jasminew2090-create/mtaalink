@@ -28,7 +28,8 @@ const providerSchema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9\s().-]{7,25}$/),
   country: z.string().trim().min(2).max(80),
   city: z.string().trim().min(2).max(100),
-  category: z.enum(categories),
+  serviceName: z.string().trim().min(2).max(120).optional().default(''),
+  category: z.string().trim().min(2).max(80),
   description: z.string().trim().min(20).max(1500),
   website: z.union([z.string().trim().url().max(300), z.literal('')]).optional(),
   password: z.string().min(12).max(128)
@@ -90,7 +91,7 @@ function clearUserCookie(res) {
   res.setHeader('Set-Cookie', attributes.join('; '));
 }
 
-function createAuthRouter({ authService = defaultAuthService } = {}) {
+function createAuthRouter({ authService = defaultAuthService, getPool = () => require('../db/pool') } = {}) {
   const router = express.Router();
   router.use((req, res, next) => {
     preventCaching(res);
@@ -140,7 +141,7 @@ function createAuthRouter({ authService = defaultAuthService } = {}) {
 
     try {
       const result = await authService.registerProvider({
-        application: { ...parsed.data, website: parsed.data.website || '' },
+        application: { ...parsed.data, serviceName: parsed.data.serviceName || parsed.data.businessName, website: parsed.data.website || '' },
         password: parsed.data.password
       });
       const login = await authService.authenticate(parsed.data.email, parsed.data.password);
@@ -182,6 +183,41 @@ function createAuthRouter({ authService = defaultAuthService } = {}) {
     } catch (error) {
       return next(error);
     }
+  });
+
+  const notificationIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  async function requireMarketplaceUser(req, res) {
+    const token = getUserToken(req);
+    const user = token ? await authService.findSession(token) : null;
+    if (!user) { res.status(401).json({ error: 'Authentication required.' }); return null; }
+    return user;
+  }
+  router.get('/notifications', async (req, res, next) => {
+    try {
+      const user = await requireMarketplaceUser(req, res); if (!user) return;
+      const pool = getPool();
+      const [items, count] = await Promise.all([
+        pool.query('SELECT id, recipient_scope AS scope, notification_type, title, message, href, read_at, created_at FROM notifications WHERE recipient_user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 30', [user.id]),
+        pool.query('SELECT COUNT(*)::int AS unread FROM notifications WHERE recipient_user_id = $1 AND read_at IS NULL', [user.id])
+      ]);
+      return res.status(200).json({ notifications: items.rows, unreadCount: count.rows[0].unread });
+    } catch (error) { return next(error); }
+  });
+  router.patch('/notifications/read-all', async (req, res, next) => {
+    if (!requireOrigin(req, res)) return;
+    try { const user = await requireMarketplaceUser(req, res); if (!user) return;
+      const result = await getPool().query('UPDATE notifications SET read_at = NOW(), read_by_user_id = $1 WHERE recipient_user_id = $1 AND read_at IS NULL', [user.id]);
+      return res.status(200).json({ updated: result.rowCount });
+    } catch (error) { return next(error); }
+  });
+  router.patch('/notifications/:id/read', async (req, res, next) => {
+    if (!requireOrigin(req, res)) return;
+    if (!notificationIdPattern.test(req.params.id)) return res.status(400).json({ error: 'Invalid notification ID.' });
+    try { const user = await requireMarketplaceUser(req, res); if (!user) return;
+      const result = await getPool().query('UPDATE notifications SET read_at = COALESCE(read_at, NOW()), read_by_user_id = COALESCE(read_by_user_id, $1) WHERE id = $2 AND recipient_user_id = $1 RETURNING id', [user.id, req.params.id]);
+      if (!result.rowCount) return res.status(404).json({ error: 'Notification not found.' });
+      return res.status(200).json({ success: true });
+    } catch (error) { return next(error); }
   });
 
   router.post('/logout', async (req, res, next) => {

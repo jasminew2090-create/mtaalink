@@ -82,6 +82,16 @@ async function createHarness(t, options = {}) {
   return { request, calls };
 }
 
+test('a provider can choose a custom category and service name', async t => {
+  const { request, calls } = await createHarness(t);
+  const custom = { ...application, category: 'Photography and events', serviceName: 'Portraits, weddings and event coverage' };
+  const response = await request({ token: TOKEN, body: custom });
+  assert.equal(response.status, 201);
+  const submitted = calls.find(call => call.method === 'applyProviderApplication');
+  assert.equal(submitted.input.application.category, custom.category);
+  assert.equal(submitted.input.application.serviceName, custom.serviceName);
+});
+
 test('signed-in customer applies using their existing account identity', async t => {
   const { request, calls } = await createHarness(t);
   const response = await request({ token: TOKEN });

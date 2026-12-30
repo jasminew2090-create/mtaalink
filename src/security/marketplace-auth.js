@@ -77,8 +77,8 @@ function createMarketplaceAuthService({
       const applicationResult = await client.query(
         `INSERT INTO provider_applications
            (id, business_name, contact_name, email, phone, country,
-            city, category, description, website, account_user_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            city, category, service_name, description, website, account_user_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
          RETURNING id, status, created_at`,
         [
           applicationId,
@@ -89,6 +89,7 @@ function createMarketplaceAuthService({
           application.country,
           application.city,
           application.category,
+          application.serviceName || application.businessName,
           application.description,
           application.website || '',
           userId
@@ -155,8 +156,8 @@ function createMarketplaceAuthService({
       const result = await client.query(
         `INSERT INTO provider_applications
            (id, business_name, contact_name, email, phone, country,
-            city, category, description, website, account_user_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+            city, category, service_name, description, website, account_user_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
          RETURNING id, status, created_at`,
         [
           applicationId,

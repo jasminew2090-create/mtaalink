@@ -58,9 +58,9 @@
       business.textContent = data.application.businessName;
       status.textContent = `Application: ${data.application.status.replaceAll('_', ' ')} · Verification: ${data.application.verificationStatus.replaceAll('_', ' ')}`;
       if (data.application.status !== 'approved') {
-        message.textContent = 'Your business application must be approved before verification can proceed.';
+        message.textContent = 'Your service-provider application must be approved before verification can proceed.';
       } else if (data.application.verificationStatus !== 'in_review') {
-        message.textContent = 'Your business verification review has not been opened yet. An administrator must start the review before you can submit evidence details.';
+        message.textContent = 'Your provider verification review has not been opened yet. An administrator must start the review before you can submit evidence details.';
       } else {
         message.textContent = 'Your business is under verification review. Submit relevant evidence details below; an administrator will review each submission.';
         form.hidden = false;

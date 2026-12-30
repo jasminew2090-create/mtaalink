@@ -32,6 +32,9 @@ function createCard(provider) {
   category.textContent = String(provider.category || 'local-business').replaceAll('-', ' ');
   const name = document.createElement('h3');
   name.textContent = provider.businessName || 'Local business';
+  const serviceName = document.createElement('p');
+  serviceName.className = 'provider-service-name';
+  serviceName.textContent = provider.serviceName || '';
   const place = document.createElement('p');
   place.className = 'provider-location';
   place.textContent = [provider.city, provider.country].filter(Boolean).join(', ');
@@ -41,7 +44,9 @@ function createCard(provider) {
   const status = document.createElement('span');
   status.className = provider.verificationStatus === 'verified' ? 'provider-status is-verified' : 'provider-status';
   status.textContent = provider.verificationStatus === 'verified' ? '✓ Verified business' : 'Approved listing · Not verified';
-  card.append(category, name, place, description, status);
+  card.append(category, name);
+  if (serviceName.textContent) card.append(serviceName);
+  card.append(place, description, status);
   if (provider.website) {
     try {
       const url = new URL(provider.website);

@@ -10,8 +10,8 @@ async function submitApplication(application) {
     const result = await pool.query(
       `INSERT INTO provider_applications
        (id, business_name, contact_name, email, phone, country,
-        city, category, description, website)
-       VALUES ($1,$2,$3,LOWER($4),$5,$6,$7,$8,$9,$10)
+        city, category, service_name, description, website)
+       VALUES ($1,$2,$3,LOWER($4),$5,$6,$7,$8,$9,$10,$11)
        RETURNING id, status, created_at`,
       [
         id,
@@ -22,6 +22,7 @@ async function submitApplication(application) {
         application.country,
         application.city,
         application.category,
+        application.serviceName || application.businessName,
         application.description,
         application.website || ''
       ]
@@ -51,15 +52,15 @@ async function submitApplication(application) {
 async function listApprovedProviders({ query = '', category = '', location = '', limit = 12, offset = 0 }) {
   const values = [`%${query}%`, category, `%${location}%`];
   const where = `status = 'approved'
-    AND ($2 = '' OR category = $2)
-    AND ($1 = '%%' OR business_name ILIKE $1 OR description ILIKE $1 OR category ILIKE $1 OR city ILIKE $1 OR country ILIKE $1)
+    AND ($2 = '' OR LOWER(category) = LOWER($2))
+    AND ($1 = '%%' OR business_name ILIKE $1 OR service_name ILIKE $1 OR description ILIKE $1 OR category ILIKE $1 OR city ILIKE $1 OR country ILIKE $1)
     AND ($3 = '%%' OR city ILIKE $3 OR country ILIKE $3)`;
   const count = await pool.query(
     `SELECT COUNT(*)::int AS total FROM provider_applications WHERE ${where}`, values
   );
   const result = await pool.query(
     `SELECT id, business_name AS "businessName", city, country, category,
-            description, website,
+            service_name AS "serviceName", description, website,
             COALESCE(verification_status, 'unverified') AS "verificationStatus"
      FROM provider_applications WHERE ${where}
      ORDER BY CASE WHEN verification_status = 'verified' THEN 0 ELSE 1 END,
